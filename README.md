@@ -6,7 +6,7 @@ Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatl
 
 ## Boshlash
 
-Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 22+ kerak. Template testlari ikkala vositani ishlatadi. Framework sinovlari uchun Java 21, Maven 3.9, Node 22.12+ va Maven Central hamda npm bilan aloqa kerak.
+Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 24 kerak. Template testlari ikkala vositani ishlatadi. Framework sinovlari uchun Java 21, Maven 3.9, Node 24 (npm 11) va Maven Central hamda npm bilan aloqa kerak.
 
 1. [Vision](docs/vision.md) ichida real foydalanuvchi, muammo, bitta asosiy oqim, MVP chegarasi va o‘lchovni yozing.
 2. [Stack ADR](docs/decisions/001-stack.md) uchun ikki variantni narx, xizmat ko‘rsatish, tajriba va kichik sinov natijasi bo‘yicha taqqoslang. Taxminni dalil deb yozmang.
