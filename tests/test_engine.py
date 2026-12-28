@@ -1,73 +1,265 @@
-import tempfile, unittest, subprocess, shutil, sys
+import json
+import os
+import pty
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
 from pathlib import Path as P
 
-class TestEngine(unittest.TestCase):
+PY_TEST = 'import unittest\nfrom src.domain.core import value\nclass T(unittest.TestCase):\n def test_value(self): self.assertEqual(value,1)'
+JS_TEST = "import test from 'node:test'; import {x} from '../src/core.mjs'; import assert from 'node:assert/strict'; test('x',()=>assert.equal(x,1))"
+
+
+class Base(unittest.TestCase):
     def setUp(self):
-        d=tempfile.TemporaryDirectory()
+        d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
-        self.root=P(d.name)
-        for x in ['profiles','catalog','tools','templates','.github']:
-            shutil.copytree(x,self.root/x)
-        for x in ['AGENTS.md','CLAUDE.md','SKILLS.md']:
-            shutil.copy(x,self.root)
+        self.root = P(d.name).resolve()
+        for x in ['profiles', 'catalog', 'tools', 'templates', '.github', '.claude/hooks']:
+            shutil.copytree(x, self.root / x, ignore=shutil.ignore_patterns('__pycache__'))
+        for x in ['AGENTS.md', 'CLAUDE.md', 'SKILLS.md']:
+            shutil.copy(x, self.root)
         for f in P('templates').glob('*.md'):
-            if f.stem=='spec':
-                continue
-            path=self.root/('docs/decisions' if f.stem.startswith('0') else 'docs')/f.name
-            path.parent.mkdir(parents=True,exist_ok=True)
-            shutil.copy(f,path)
+            if f.stem != 'spec':
+                folder = 'docs/decisions' if f.stem.startswith('0') else 'docs'
+                self.put(f'{folder}/{f.name}', f.read_text())
 
-    def call(self,*args,ok=True):
-        r=subprocess.run([sys.executable,'tools/engine.py',*args],cwd=self.root,capture_output=True,text=True)
-        self.assertEqual(r.returncode==0,ok,r.stderr+str(args))
-        return r.stderr
+    def put(self, path, data):
+        p = self.root / path
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(data)
 
-    def setup_project(self,kind='api',stack='python'):
-        self.call('init','Example',kind,stack)
-        self.assertIn('Incomplete',self.call('plan',ok=False))
-        for folder in ['docs','specs']:
-            for f in (self.root/folder).rglob('*.md'):
-                f.write_text(f.read_text().replace('TODO',f'Fixture for [{stack}] and [{"modular" if kind=="api" else "simple"}].'))
+    def call(self, *args, ok=True):
+        r = subprocess.run([sys.executable, 'tools/engine.py', *args], cwd=self.root,
+                           capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr + str(args))
+        return r.stdout + r.stderr
+
+    def stop(self, code, action='verify'):
+        self.assertIn(code, self.call(action, ok=False))
+
+    def approve(self, scope):
+        """Simulates a human terminal with a pty."""
+        master, slave = pty.openpty()
+        os.write(master, (scope + '\n').encode())
+        r = subprocess.run([sys.executable, 'tools/engine.py', 'approve', scope, 'fixture'], cwd=self.root,
+                           stdin=slave, capture_output=True, text=True)
+        os.close(master)
+        os.close(slave)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def fill(self, folder, stack='python', arch='modular'):
+        for f in (self.root / folder).rglob('*.md'):
+            parts = f.read_text().split('TODO')
+            f.write_text(''.join(f'{x}Fixture {i} text for [{stack}] and [{arch}].' if i < len(parts) - 1 else x
+                                 for i, x in enumerate(parts)))
+
+    def project(self, kind='api', stack='python', approved=True):
+        self.call('init', 'Example', kind, stack)
+        paths = ('src/domain/core.py src/domain/a.py src/domain/bad.py src/application/ok.py checks/test_core.py'
+                 if stack == 'python' else 'src/core.mjs src/domain/core.mjs src/domain/bad.mjs checks/core.test.mjs')
+        self.put('specs/001/files.txt', paths.replace(' ', '\n'))
+        self.stop('Incomplete', 'plan')
+        for folder in ['docs', 'specs']:
+            self.fill(folder, stack, 'modular' if kind == 'api' else 'simple')
         self.call('plan')
-        self.call('ready',ok=False)
-        self.call('approve','fixture')
+        if approved:
+            self.approve('base')
+            self.approve('001')
+            self.call('ready')
+
+    def python_api(self):
+        self.project()
+        self.put('src/domain/core.py', 'value = 1')
+        self.put('checks/test_core.py', PY_TEST)
+        self.call('verify')
+
+
+class TestApproval(Base):
+    def test_agent_cannot_approve_without_terminal(self):
+        self.project(approved=False)
+        self.assertIn('human', self.call('approve', 'base', 'Agent', ok=False))
+        self.assertFalse((self.root / 'approvals').exists())
+
+    def test_spec_and_base_are_separate(self):
+        self.python_api()
+        self.put('specs/002/spec.md', (self.root / 'templates/spec.md').read_text())
+        self.assertIn('002', self.call('verify'))  # a draft does not block approved work
+        spec = self.root / 'specs/001/spec.md'
+        spec.write_text(spec.read_text() + 'changed')
+        self.stop('stale: 001', 'ready')
+        self.approve('001')
         self.call('ready')
-        self.call('verify',ok=False)
+        self.put('docs/vision.md', (self.root / 'docs/vision.md').read_text() + 'changed')
+        self.stop('stale: base', 'ready')
 
-    def test_api(self):
-        self.setup_project()
-        f=self.root/'src/domain/core.py'
-        f.write_text('value = 1')
-        t=self.root/'checks/test_core.py'
-        t.write_text('import unittest\nfrom src.domain.core import value\nclass T(unittest.TestCase):\n def test_value(self): self.assertEqual(value,1)')
+    def test_filler(self):
+        self.project(approved=False)
+        vision = (self.root / 'templates/vision.md').read_text()
+        self.put('docs/vision.md', vision.replace('TODO', 'bla bla bla bla bla'))
+        self.stop('no substance', 'plan')
+        self.put('docs/vision.md', vision.replace('TODO', 'the same text in every section'))
+        self.stop('Duplicate', 'plan')
+
+
+class TestCode(Base):
+    def test_layers(self):
+        self.python_api()
+        bad = {
+            'import src.adapters': 'ARCH-01',
+            'from src import adapters': 'ARCH-01',
+            'from ..adapters import db': 'ARCH-01',
+            'import sqlite3': 'ARCH-03',
+            'import urllib.request': 'ARCH-03',
+            'import importlib': 'ARCH-02',
+            'x = __import__("src.adapters")': 'ARCH-02',
+        }
+        for body, code in bad.items():
+            with self.subTest(body):
+                self.put('src/domain/bad.py', body)
+                self.stop(code)
+        self.put('src/domain/bad.py', 'from dataclasses import dataclass\nfrom .core import value\nfrom src.domain import core')
         self.call('verify')
-        f.write_text('import src.adapters')
-        self.assertIn('ARCH-01',self.call('verify',ok=False))
-        f.write_text('value = 2')
-        self.assertIn('AssertionError',self.call('verify',ok=False))
-        (self.root/'docs/vision.md').open('a').close()
-        with (self.root/'docs/vision.md').open('a') as out:
-            out.write('changed')
-        self.assertIn('stale',self.call('ready',ok=False))
+        self.put('src/application/ok.py', 'def f():\n    from requests.adapters import HTTPAdapter')
+        self.call('verify')
 
+    def test_places(self):
+        self.python_api()
+        self.put('app/main.py', 'def (((')
+        self.stop('CODE-01')
+        shutil.rmtree(self.root / 'app')
+        self.put('src/adapters/x.ts', 'let')
+        self.stop('CODE-02')
+
+    def test_failed_test(self):
+        self.python_api()
+        self.put('src/domain/core.py', 'value = 2')
+        self.stop('AssertionError')
+
+    def test_javascript_layers(self):
+        self.project('api', 'javascript')
+        self.put('src/core.mjs', 'export const x = 1')
+        self.put('checks/core.test.mjs', JS_TEST.replace('src/core', 'src/domain/core'))
+        self.stop('Missing layer')
+        (self.root / 'src/core.mjs').unlink()
+        self.put('src/domain/core.mjs', "// import from '../adapters/db.mjs'\nexport const x = 1")
+        self.call('verify')
+        self.put('src/domain/bad.mjs', "import '../adapters/db.mjs'")
+        self.stop('ARCH-01')
+        self.put('src/domain/bad.mjs', "import fs from 'node:fs'")
+        self.stop('ARCH-03')
+
+
+class TestCi(Base):
+    def test_stages(self):
+        self.assertIn('template', self.call('ci'))
+        self.project(approved=False)
+        self.assertIn('ci plan', self.call('ci'))  # a plan PR passes without approval
+        self.put('src/domain/core.py', 'value = 1')
+        self.stop('Approval', 'ci')
+        self.put('checks/test_core.py', PY_TEST)
+        self.approve('base')
+        self.approve('001')
+        self.assertIn('ci code', self.call('ci'))
+        (self.root / 'project.json').unlink()
+        self.stop('project.json', 'ci')
+
+    def test_code_outside_plan(self):
+        self.project(approved=False)
+        self.put('app/main.py', 'x = 1')
+        self.stop('Approval', 'ci')
+
+
+class TestGuard(Base):
+    def guard(self, blocked, tool='Write', **data):
+        r = subprocess.run([sys.executable, '.claude/hooks/guard.py'], cwd=self.root, capture_output=True, text=True,
+                           env={**os.environ, 'CLAUDE_PROJECT_DIR': str(self.root)},
+                           input=json.dumps(dict(tool_name=tool, tool_input=data, cwd=str(self.root))))
+        self.assertEqual(r.returncode, 2 if blocked else 0, str(data) + r.stderr)
+
+    def test_guard(self):
+        self.guard(False, file_path=str(self.root / 'tools/engine.py'))  # working on the template
+        self.project(approved=False)
+        src = str(self.root / 'src/domain/a.py')
+        self.guard(True, file_path=src)
+        self.guard(True, 'Bash', command='echo x > src/domain/a.py')
+        self.guard(True, 'Bash', command='python3 tools/engine.py approve base Owner')
+        self.guard(True, file_path='approvals/base.json')
+        self.guard(True, 'Bash', command='echo {} > approvals/base.json')
+        self.guard(False, file_path=str(self.root / 'docs/vision.md'))
+        self.guard(False, 'Bash', command='python3 tools/engine.py plan')
+        self.guard(False, 'Bash', command='ls src/ 2>/dev/null')
+        self.approve('base')
+        self.approve('001')
+        self.guard(False, file_path=src)
+        self.guard(True, file_path='src/domain/other.py')
+        self.guard(False, 'Bash', command='echo x > src/domain/a.py')
+        self.guard(False, 'Bash', command='python3 tools/engine.py verify 2>&1 | tail -3')
+        self.guard(True, file_path=str(self.root / 'tools/engine.py'))
+        self.guard(True, 'Bash', command='sed -i s/a/b/ tools/engine.py')
+
+    def test_broken_input_blocks(self):
+        r = subprocess.run([sys.executable, '.claude/hooks/guard.py'], input='x', capture_output=True, text=True)
+        self.assertEqual(r.returncode, 2)
+
+
+class TestProfile(Base):
     def test_web(self):
-        self.setup_project('web','javascript')
-        (self.root/'src/core.mjs').write_text('export const x = 1')
-        (self.root/'checks/core.test.mjs').write_text("import test from 'node:test'; import {x} from '../src/core.mjs'; import assert from 'node:assert/strict'; test('x',()=>assert.equal(x,1))")
+        self.project('web', 'javascript')
+        self.put('src/core.mjs', 'export const x = 1')
+        self.put('checks/core.test.mjs', JS_TEST)
         self.call('verify')
-        (self.root/'package.json').write_text('{}')
-        self.assertIn('configuration',self.call('plan',ok=False))
+        self.put('package.json', '{}')
+        self.stop('configuration', 'plan')
 
-    def test_cli(self):
-        self.setup_project('cli')
-        shutil.rmtree(self.root/'src')
-        self.assertIn('directory',self.call('ready',ok=False))
+    def test_folder(self):
+        self.project('cli')
+        shutil.rmtree(self.root / 'src')
+        self.stop('directory', 'ready')
 
     def test_skill(self):
-        self.setup_project('api','javascript')
-        (self.root/'.agents/skills/api-design/SKILL.md').unlink()
-        self.assertIn('Missing file',self.call('ready',ok=False))
+        self.project('api', 'javascript')
+        (self.root / '.agents/skills/api-design/SKILL.md').unlink()
+        self.stop('Missing file', 'ready')
 
     def test_invalid(self):
-        self.call('init','X','web','python',ok=False)
-        self.assertFalse((self.root/'project.json').exists())
+        self.call('init', 'X', 'web', 'python', ok=False)
+        self.assertFalse((self.root / 'project.json').exists())
+
+class TestScope(Base):
+    def test_draft_code(self):
+        self.python_api()
+        self.put('specs/002/spec.md', (self.root / 'templates/spec.md').read_text())
+        self.put('specs/002/files.txt', 'src/domain/feature002.py')
+        self.put('src/domain/feature002.py', 'def feature002(): return 2')
+        self.stop('SCOPE-01', 'ci')
+        self.stop('SCOPE-01', 'verify')
+        self.fill('specs/002')
+        self.approve('002')
+        self.call('ci')
+        self.put('specs/002/files.txt', 'src/domain/another.py')
+        self.stop('stale: 002','ready')
+
+    def test_root_code(self):
+        self.put('unexpected.py','x = 1')
+        self.stop('CODE-01','ci')
+
+    def test_cli(self):
+        for stack, source, check, body, test in [
+            ('python', 'src/core.py', 'checks/test_core.py', 'value = 1', PY_TEST.replace('src.domain','src')),
+            ('javascript', 'src/core.mjs', 'checks/core.test.mjs', 'export const x = 1', JS_TEST),
+        ]:
+            with self.subTest(stack):
+                fixture = Base()
+                fixture.setUp()
+                self.addCleanup(fixture.doCleanups)
+                fixture.project('cli', stack, approved=False)
+                fixture.put('specs/001/files.txt', source + '\n' + check)
+                fixture.approve('base')
+                fixture.approve('001')
+                fixture.call('ready', '--path', source)
+                fixture.put(source, body)
+                fixture.put(check, test)
+                fixture.call('ci')

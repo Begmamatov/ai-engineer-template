@@ -1,4 +1,4 @@
-# AI Engineer Template · 0.1.0
+# AI Engineer Template · 0.2.0
 
 [O‘zbekcha README](https://github.com/Begmamatov/ai-engineer-template/blob/uz/README.md)
 
@@ -25,27 +25,54 @@ python3 tools/engine.py init MyService api python
 ```
 
 4. Complete the [architecture](docs/architecture.md), [architecture decision](docs/decisions/002-architecture.md) and generated `specs/001/spec.md`. Include the corresponding bracketed marker in each decision. Write at least 15 characters per section and replace every TODO.
+   List every planned source and test file in `specs/001/files.txt`, one exact repository path per line. For the Python API example:
+
+   ```text
+   src/domain/core.py
+   checks/test_core.py
+   ```
+
+   For JavaScript, use paths such as `src/domain/core.mjs` and `checks/core.test.mjs`. For a CLI or web project, omit `domain/`. Use unique sections with at least three distinct words. For feature 002, copy `templates/spec.md` to `specs/002/spec.md` and create its own `files.txt`. Use numeric IDs of at least three digits.
+
 5. Check the folders, decisions, profile settings and skill copies.
 
 ```sh
 python3 tools/engine.py plan
 ```
 
-6. The project owner reviews the trade-offs, recovery plan and acceptance tests. Once satisfied, replace Owner with your name and run the following commands.
+6. At each interactive approval prompt, type the scope shown (`base`, then `001`). The project owner reviews the trade-offs, recovery plan and acceptance tests. Once satisfied, run these commands yourself in a terminal, with your name in place of Owner.
 
 ```sh
-python3 tools/engine.py approve Owner
+python3 tools/engine.py approve base Owner
+python3 tools/engine.py approve 001 Owner
 python3 tools/engine.py ready
 ```
 
-7. After `PASS ready`, write tests and implement the feature. For an API, put business rules in `src/domain`, use cases in `src/application` and external integrations in `src/adapters`. Domain code must not import application or adapter code. Application code must not import adapters. CLI and web projects use `src` directly. Use `checks/test_*.py` for Python tests and `checks/*.test.mjs` for Node tests. Save JavaScript as `.mjs`.
+`base` covers `docs/`, `project.json` and the selected profile. Each spec has its own approval, so adding or editing a spec does not invalidate `base`.
+
+7. After `PASS ready`, write tests and implement the feature. For an API, put business rules in `src/domain`, use cases in `src/application` and external integrations in `src/adapters`. Domain code must not import application or adapter code. Application code must not import adapters. CLI and web projects use `src` directly. Use `checks/test_*.py` for Python tests and `checks/*.test.mjs` for Node tests. Save JavaScript as `.mjs`. CI installs Python packages from `requirements.txt` and Node packages from `package-lock.json`.
 
 ```sh
 python3 tools/engine.py verify
 python3 -m unittest discover -s tests
 ```
 
-8. Commit `approval.json`. In the pull request, list acceptance criteria, evidence, remaining risks and rollback steps. CI runs `verify` after initialization. It will fail until the project contains source code and passing tests.
+8. Commit `approvals/`. In the pull request, list acceptance criteria, evidence, remaining risks and rollback steps. CI detects the stage: it checks documents while there is no code, and requires approvals and `verify` once there is.
+
+Run `python3 tools/engine.py ready --path src/domain/core.py` before editing a file. Run `python3 tools/engine.py ci` to reproduce the project stage locally. Template tests require macOS or Linux (PTY). For a v0.1 project, replace the old approval.json with fresh base and spec approvals after listing existing source and test paths. Review all changed standards before upgrading.
+
+The approved file lists are combined. Drafts may coexist with approved features. New files outside the approved lists fail validation. Reviewers must check changes within shared files and deletions against the active spec. The gate does not infer feature intent.
+
+## Rule codes
+
+| Code | Meaning |
+|---|---|
+| SCOPE-01 | A source or test path has no current approval |
+| ARCH-01 | A lower layer imports a higher one |
+| ARCH-02 | Dynamic import inside domain or application |
+| ARCH-03 | Domain imports a module outside the profile's `domain_allow` list |
+| CODE-01 | Code outside `src`, `checks`, `tools` and `tests` |
+| CODE-02 | A file type in `src` that the profile does not check |
 
 ## First prompt for your agent
 
@@ -53,7 +80,7 @@ python3 -m unittest discover -s tests
 
 ## Limits
 
-The approval hash detects changes. It cannot authenticate the reviewer or prevent file edits. Configure required reviews and checks on your Git host to protect merges. The validator checks document structure. A human must assess the content. Python AST checks and JavaScript import patterns cover common dependencies but can miss aliases and dynamic imports. The web profile has no browser test.
+The approval hash detects changes. It cannot authenticate the reviewer. `approve` requires an interactive terminal, and `.claude/hooks/guard.py` blocks unapproved code and edits to the standards inside Claude Code. Shell matching is a heuristic and other agents do not run this hook. Configure required reviews and checks on your Git host to protect merges. The validator checks document structure. A human must assess the content. JavaScript imports are matched by pattern, so unusual syntax can be missed. The web profile has no browser test.
 
 ## Extend the template
 
