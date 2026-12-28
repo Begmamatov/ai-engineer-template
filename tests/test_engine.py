@@ -263,3 +263,20 @@ class TestScope(Base):
                 fixture.put(source, body)
                 fixture.put(check, test)
                 fixture.call('ci')
+
+class TestFrameworks(Base):
+    def test_strict_react(self):
+        self.project('web', 'react', approved=False)
+        self.put('tsconfig.json', '{"compilerOptions":{"strict":false}}')
+        self.stop('Strict TypeScript', 'plan')
+
+    def test_spring_domain(self):
+        self.project('api', 'spring', approved=False)
+        java = 'src/main/java/example/domain/Entity.java'
+        test = 'src/test/java/example/AppTest.java'
+        self.put('specs/001/files.txt', java + '\n' + test)
+        self.approve('base')
+        self.approve('001')
+        self.put(java, 'import org.springframework.stereotype.Component;')
+        self.put(test, 'class AppTest {}')
+        self.stop('ARCH-03')

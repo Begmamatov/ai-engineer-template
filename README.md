@@ -1,4 +1,4 @@
-# AI Engineer Template · 0.2.0
+# AI Engineer Template · 0.3.0
 
 Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatlashtiring, so‘ng profilni tekshirib, kodga o‘ting.
 
@@ -6,7 +6,7 @@ Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatl
 
 ## Boshlash
 
-Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 22+ kerak. Template testlari ikkala vositani ishlatadi. Tashqi paket talab qilinmaydi.
+Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 22+ kerak. Template testlari ikkala vositani ishlatadi. Framework sinovlari uchun Java 21, Maven 3.9, Node 22.12+ va Maven Central hamda npm bilan aloqa kerak.
 
 1. [Vision](docs/vision.md) ichida real foydalanuvchi, muammo, bitta asosiy oqim, MVP chegarasi va o‘lchovni yozing.
 2. [Stack ADR](docs/decisions/001-stack.md) uchun ikki variantni narx, xizmat ko‘rsatish, tajriba va kichik sinov natijasi bo‘yicha taqqoslang. Taxminni dalil deb yozmang.
@@ -14,11 +14,22 @@ Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 22+ kerak. Templa
 
 | Tur | Stack belgisi | Arxitektura belgisi | Majburiy tekshiruv |
 |---|---|---|---|
+| api | [spring] | [modular] | Java 21, Spring Boot 4, JUnit, Maven clean verify |
+| web | [react] | [simple] | Strict TypeScript, Vitest, Vite build |
 | api | [python] yoki [javascript] | [modular] | Qatlam importlari, sintaksis, test |
 | cli | [python] yoki [javascript] | [simple] | Sintaksis va test |
 | web | [javascript] | [simple] | ESM sintaksisi va Node testi |
 
-Masalan, API uchun bir marta ishga tushiring.
+### Spring Boot va React
+
+Har bir ilova uchun alohida template nusxasini yarating. Bitta nusxada faqat bitta init buyrug‘ini bajaring.
+
+- Spring Boot API uchun `python3 tools/engine.py init MyApi api spring`. files.txt ichiga `src/main/java/example/App.java` va `src/test/java/example/AppTest.java` yozing. domain, application va adapters paketlarini ilova paketi ichiga joylang. Importlarni alohida satrda yozing. Maven JUnit testlarini bajaradi va target/ ichida JAR yaratadi.
+- React web uchun `python3 tools/engine.py init MyWeb web react`. `npm install` ni bajaring va package-lock.json ni commitga qo‘shing. files.txt ichiga `src/main.tsx`, `src/components/App.tsx` va `checks/App.test.tsx` yozing. Ilovani #root ga ulang. Lokal ishga tushirish uchun `npm run dev` ishlating.
+
+init konfiguratsiya va bo‘sh papkalar yaratadi. Keyin 4–8-qadamlarni bajaring. [Ishlaydigan misollar](tests/smoke_stacks.py) uchun `python3 -m unittest discover -s tests -p smoke_stacks.py` buyrug‘ini ishlating. React testi brauzersiz HTML tekshiradi. Java import tekshiruvi barcha bog‘liqliklarni qamramaydi.
+
+Python API tanlansa quyidagi buyruqni ishlating.
 
 ```sh
 python3 tools/engine.py init MyService api python
@@ -48,7 +59,7 @@ python3 tools/engine.py approve 001 Owner
 python3 tools/engine.py ready
 ```
 
-7. PASS ready dan so‘ng test va kod yozing. API uchun src/domain biznes qoidalari, src/application jarayonlar, src/adapters tashqi ulanishlar uchun. Domain yuqori qatlamlarni, application esa adapterni import qilmaydi. CLI va web uchun src yetarli. Python testlari checks/test_*.py, Node testlari checks/*.test.mjs ichida bo‘ladi. JS kodini .mjs formatida saqlang.
+7. PASS ready dan so‘ng test va kod yozing. Python yoki JavaScript API uchun src/domain biznes qoidalari, src/application jarayonlar, src/adapters tashqi ulanishlar uchun. Domain yuqori qatlamlarni, application esa adapterni import qilmaydi. CLI va web uchun src yetarli. Python testlari checks/test_*.py, Node testlari checks/*.test.mjs ichida bo‘ladi. JS kodini .mjs formatida saqlang.
 
 ```sh
 python3 tools/engine.py verify
