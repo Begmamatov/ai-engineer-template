@@ -1,6 +1,8 @@
-# AI Engineer Template · 0.1.0
+# AI Engineer Template · 0.2.0
 
 Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatlashtiring, so‘ng profilni tekshirib, kodga o‘ting.
+
+[English README](https://github.com/Begmamatov/ai-engineer-template/blob/main/README.md)
 
 ## Boshlash
 
@@ -22,17 +24,27 @@ Masalan, API uchun bir marta ishga tushiring.
 python3 tools/engine.py init MyService api python
 ```
 
-4. [Arxitektura](docs/architecture.md), [arxitektura ADR](docs/decisions/002-architecture.md) va yaratilgan specs/001/spec.md ni to‘ldiring. Har ikkala ADR tanlovida jadvaldagi tegishli belgini qavs bilan yozing. Har bo‘limga kamida 15 belgi kerak. TODO qolmasin.
+4. [Arxitektura](docs/architecture.md), [arxitektura ADR](docs/decisions/002-architecture.md) va yaratilgan specs/001/spec.md ni to‘ldiring. Har ikkala ADR tanlovida jadvaldagi tegishli belgini qavs bilan yozing. Har bo‘limga kamida 15 belgi kerak. Har bo‘limda uchta turli so‘z bo‘lsin, matnlar takrorlanmasin. TODO qolmasin.
+
+   `specs/001/files.txt` ga har bir kod va test faylining aniq yo‘lini alohida satrda yozing. Python API misoli:
+
+   ```text
+   src/domain/core.py
+   checks/test_core.py
+   ```
+
+   JavaScript API uchun `src/domain/core.mjs` va `checks/core.test.mjs` yozing. CLI yoki web uchun domain/ qismini olib tashlang. Yangi funksiyaga kamida uch xonali raqam bering. Masalan, specs/002/ ichiga templates/spec.md nusxasi va alohida files.txt qo‘shing.
 5. Agent quyidagi buyruq bilan papkalar, qarorlar, profil sozlamalari va skill nusxalarini tekshiradi.
 
 ```sh
 python3 tools/engine.py plan
 ```
 
-6. Mas’ul inson qarorni ko‘rib chiqadi. Muqobil nega rad etildi? Oqimda xatoni qanday tiklaymiz? Qabul mezonini qanday inkor qilish mumkin? Javoblar yetarli bo‘lsa o‘z ismingizni kiriting.
+6. Mas’ul inson qarorni ko‘rib chiqadi. Muqobil nega rad etildi? Oqimda xatoni qanday tiklaymiz? Qabul mezonini qanday inkor qilish mumkin? Javoblar yetarli bo‘lsa Owner o‘rniga ismingizni yozing. Terminal so‘raganda avval base, keyingi buyruqda 001 kiriting.
 
 ```sh
-python3 tools/engine.py approve Owner
+python3 tools/engine.py approve base Owner
+python3 tools/engine.py approve 001 Owner
 python3 tools/engine.py ready
 ```
 
@@ -43,7 +55,11 @@ python3 tools/engine.py verify
 python3 -m unittest discover -s tests
 ```
 
-8. PR ichida mezon, natija, qolgan xavf va qaytarish yo‘lini yozing. approval.json ni commitga qo‘shing. CI loyiha yaratilgach verify ni talab qiladi. Faqat reja tayyor bo‘lsa verify hali o‘tmaydi.
+8. PR ichida mezon, natija, qolgan xavf va qaytarish yo‘lini yozing. approvals/ papkasini commitga qo‘shing. CI kodsiz bosqichda rejani, kod paydo bo‘lgach tasdiqlar va testlarni tekshiradi.
+
+Fayl yozishdan oldin `python3 tools/engine.py ready --path src/domain/core.py` ishlating. Lokal CI uchun `python3 tools/engine.py ci` buyrug‘ini bajaring. Template testlari uchun macOS yoki Linux kerak.
+
+SCOPE-01 tasdiqlangan ro‘yxatlarga kirmagan yangi fayllarni bloklaydi. Umumiy fayl ichidagi o‘zgarish va o‘chirishlarni reviewer tekshiradi. Claude Code hook boshqa agentlarda ishlamaydi. v0.1 dan yangilaganda avvalgi approval.json o‘rniga mavjud fayllarni ro‘yxatga kiritib, base va spec uchun qayta tasdiq oling.
 
 ## Agentga birinchi topshiriq
 

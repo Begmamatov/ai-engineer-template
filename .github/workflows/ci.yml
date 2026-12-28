@@ -1,5 +1,8 @@
 name: engineer
-on: [push, pull_request]
+on:
+  push:
+    branches: [main, uz]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -8,14 +11,30 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: python -m unittest discover -s tests
-      - run: |
-          if test -e project.json || test -d src || test -d checks || test -e approval.json; then
-            python tools/engine.py verify
-          fi
+      - name: Secret scan
+        env:
+          VERSION: 8.30.1
+          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          file="gitleaks_${VERSION}_linux_x64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -sSfLO "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/${file}"
+          echo "${SHA256}  ${file}" | sha256sum --check
+          tar xzf "$file" gitleaks
+          ./gitleaks git --redact --no-banner "$GITHUB_WORKSPACE"
+      - name: Install dependencies
+        run: |
+          if test -f requirements.txt; then python -m pip install -r requirements.txt; fi
+          if test -f package-lock.json; then npm ci; fi
+      - name: Template tests
+        run: python -m unittest discover -s tests
+      - name: Project
+        run: python tools/engine.py ci

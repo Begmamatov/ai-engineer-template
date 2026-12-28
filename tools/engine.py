@@ -1,163 +1,391 @@
-"""AI Engineer 0.1.0. Run from project root."""
-import argparse, ast, hashlib, json, re, subprocess, sys, shutil
+"""AI Engineer 0.2.0. Run from the project root."""
+import argparse
+import ast
+import hashlib
+import json
+import os
+import posixpath
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
 from pathlib import Path as P
+
+LAYERS = ['domain', 'application', 'adapters']
+FORBIDDEN = {'domain': {'application', 'adapters'}, 'application': {'adapters'}, 'adapters': set()}
+ENTRYPOINTS = ['__init__.py', 'main.py', 'main.mjs']
+CODE_EXT = {'.py', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'}
+CODE_DIRS = {'src', 'checks', 'tools', 'tests', '.claude'}
+SKIP_DIRS = {'.git', 'node_modules', '.venv', 'venv', 'dist', 'build', '__pycache__'}
+DECISIONS = {'stack': '001-stack', 'architecture': '002-architecture'}
+
 
 def require(ok, msg):
     if not ok:
         raise ValueError(msg)
 
-def write(path, data):
-    p = P(path)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with p.open('x') as f:
-        f.write(data)
+
+def text(path):
+    return P(path).read_text(encoding='utf-8')
+
+
+def read(path):
+    return json.loads(text(path))
+
 
 def dump(x):
     return json.dumps(x, ensure_ascii=False, indent=2) + '\n'
 
-def read(p):
-    return json.loads(P(p).read_text())
+
+def write(path, data):
+    p = P(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open('x', encoding='utf-8') as f:
+        f.write(data)
+
+
+# --- Profiles and folders ---
 
 def profiles():
     return {p.stem: read(p) for p in P('profiles').glob('*.json')}
 
-def skills(profile, kind=None):
-    return ['feature-delivery', 'debug-regression', profile['skill'], (kind or read('project.json')['kind'])+'-design']
 
-def docs():
-    return sorted(P('docs').rglob('*.md')) + [P('specs/001/spec.md')]
+def architecture(kind):
+    return 'modular' if kind == 'api' else 'simple'
 
-def files(profile):
-    return [P(x) for x in ['AGENTS.md','CLAUDE.md','SKILLS.md','project.json','tools/engine.py',
-            '.github/workflows/ci.yml','docs/vision.md','docs/architecture.md','docs/decisions/001-stack.md',
-            'docs/decisions/002-architecture.md','specs/001/spec.md']] + list(P('profiles').glob('*.json')) + docs() + list(P('specs').glob('*/spec.md')) + [
-            P(root)/s/'SKILL.md' for root in ['.agents/skills','.claude/skills'] for s in skills(profile)] + [P(x) for x in profile['config']]
 
-def digest(profile):
-    h = hashlib.sha256()
-    for p in sorted(set(files(profile))):
-        require(p.is_file(), f'Missing file: {p}')
-        h.update(dump([str(p),p.read_text()]).encode())
-    return h.hexdigest()
+def skills(profile, kind):
+    return ['feature-delivery', 'debug-regression', profile['skill'], kind + '-design']
+
+
+def folders(arch):
+    return ['src', 'checks'] + ([f'src/{x}' for x in LAYERS] if arch == 'modular' else [])
+
 
 def init(a):
     require(not P('project.json').exists(), 'Profile already selected')
     profile = profiles()[a.stack]
     require(a.kind in profile['kinds'], 'Unsupported project type for this profile')
-    arch = 'modular' if a.kind == 'api' else 'simple'
-    config = dict(name=a.name,kind=a.kind,stack=a.stack,architecture=arch)
     require(a.name.strip(), 'Enter a project name')
-    targets = {f'{root}/{s}/SKILL.md':P(f'catalog/{s}/SKILL.md').read_text()
-               for s in skills(profile,a.kind) for root in ['.agents/skills','.claude/skills']}
+    config = dict(name=a.name, kind=a.kind, stack=a.stack, architecture=architecture(a.kind))
+    targets = {f'{root}/{s}/SKILL.md': text(f'catalog/{s}/SKILL.md')
+               for s in skills(profile, a.kind) for root in ['.agents/skills', '.claude/skills']}
     targets.update(profile['config'])
-    targets['specs/001/spec.md'] = P('templates/spec.md').read_text()
+    targets['specs/001/spec.md'] = text('templates/spec.md')
+    targets['specs/001/files.txt'] = '# List exact src/ and checks/ paths, one per line.\n'
     targets['project.json'] = dump(config)
     for path in targets:
-        require(not P(path).exists(),f'File already exists: {path}')
-    for path,data in targets.items():
-        write(path,data)
-    for d in folders(config):
+        require(not P(path).exists(), f'File already exists: {path}')
+    for path, data in targets.items():
+        write(path, data)
+    for d in folders(config['architecture']):
         P(d).mkdir(parents=True, exist_ok=True)
-        P(d,'.gitkeep').touch()
-    print(dump(config), 'Skills:',*skills(profile))
+        P(d, '.gitkeep').touch()
+    print(dump(config), 'Skills:', *skills(profile, a.kind))
 
-def folders(c):
-    return ['src','checks'] + (['src/domain','src/application','src/adapters'] if c['architecture']=='modular' else [])
 
-def validate():
+# --- Documents and approvals ---
+
+def base_docs():
+    return sorted(P('docs').rglob('*.md'))
+
+
+def spec_ids():
+    ids = sorted(p.parent.name for p in P('specs').glob('*/spec.md'))
+    require('001' in ids and all(re.fullmatch(r'[0-9]{3,}', x) for x in ids), 'Expected numeric specs including 001')
+    return ids
+
+
+def paths_for(scope):
+    path = P('specs', scope, 'files.txt')
+    names = [line.strip() for line in text(path).splitlines()
+             if line.strip() and not line.strip().startswith('#')]
+    require(names, f'List source and test paths in {path}')
+    for name in names:
+        target = P(name)
+        require(name.startswith(('src/', 'checks/')) and name == target.as_posix()
+                and '..' not in target.parts and not re.search(r'[?*\[\]\\]', name)
+                and target.resolve() == P.cwd() / target, f'Invalid scope path: {name}')
+    return set(names)
+
+
+def check_scope(config, extra=None):
+    allowed = set()
+    for spec in ready(config):
+        allowed.update(paths_for(spec))
+    actual = {p.as_posix() for root in ('src', 'checks') for p in P(root).rglob('*')
+              if (p.is_file() or p.is_symlink()) and p.name != '.gitkeep'
+              and '__pycache__' not in p.parts}
+    if extra:
+        actual.add(extra)
+    require(not actual - allowed, f'SCOPE-01 unapproved paths: {sorted(actual - allowed)}')
+
+
+def scope_files(scope, config):
+    """base covers product, stack and architecture. Each spec is approved on its own."""
+    if scope == 'base':
+        return base_docs() + [P('project.json'), P(f"profiles/{config['stack']}.json")]
+    return [P('specs', scope, name) for name in ('spec.md', 'files.txt')]
+
+
+def digest(scope, config):
+    h = hashlib.sha256()
+    for p in sorted(scope_files(scope, config)):
+        require(p.is_file(), f'Missing file: {p}')
+        h.update(dump([p.as_posix(), text(p)]).encode())
+    return h.hexdigest()
+
+
+def approval(scope, config):
+    """'missing', 'stale' or 'current'."""
+    path = P('approvals', f'{scope}.json')
+    if not path.is_file():
+        return 'missing'
+    data = read(path)
+    return 'current' if data['owner'].strip() and data['digest'] == digest(scope, config) else 'stale'
+
+
+def check_doc(path):
+    """Checks structure only. A human assesses the content."""
+    body = text(path)
+    require('TODO' not in body and len(body.strip()) > 80, f'Incomplete: {path}')
+    template = P('templates', path.name)
+    if not template.exists():
+        return
+    seen = {}
+    for heading in re.findall(r'^## .+$', text(template), re.M):
+        parts = body.split(heading + '\n', 1)
+        section = parts[1].split('\n## ', 1)[0].strip() if len(parts) == 2 else ''
+        require(len(section) >= 15, f'{path}: {heading}')
+        words = set(re.findall(r'\w+', section.lower()))
+        require(len(words) >= 3, f'Section has no substance: {path}: {heading}')
+        require(section not in seen, f'Duplicate section: {path}: {heading} = {seen.get(section)}')
+        seen[section] = heading
+
+
+def validate(specs):
     c = read('project.json')
     p = profiles()[c['stack']]
-    require(c['kind'] in p['kinds'] and c['architecture']==('modular' if c['kind']=='api' else 'simple'), 'Architecture or profile mismatch')
-    require(c['name'].strip(),'Project name required')
-    for d in folders(c):
-        require(P(d).is_dir(),f'Missing directory: {d}')
-    value = digest(p)
-    for path in set(docs() + list(P('specs').glob('*/spec.md'))):
-        body = path.read_text()
-        require('TODO' not in body and len(body.strip())>80,f'Incomplete: {path}')
-        template = P('templates',path.name)
-        if template.exists():
-            for heading in re.findall(r'^## .+$',template.read_text(),re.M):
-                section = body.split(heading+'\n',1)
-                require(len(section)==2 and len(section[1].split('\n## ',1)[0].strip())>=15,f'{path}: {heading}')
-    for key,path in [('stack','001-stack'),('architecture','002-architecture')]:
-        require('['+c[key]+']' in P(f'docs/decisions/{path}.md').read_text(),f'The decision record must include [{c[key]}]')
-    for s in skills(p):
-        content = P(f'.agents/skills/{s}/SKILL.md').read_text()
-        require(content==P(f'catalog/{s}/SKILL.md').read_text()==P(f'.claude/skills/{s}/SKILL.md').read_text() and f'name: {s}\n' in content and 'description:' in content,f'Skill mismatch: {s}')
-    for path,data in p['config'].items():
-        require(all(read(path).get(k)==v for k,v in json.loads(data).items()),f'Profile configuration changed: {path}')
-    for cmd in p['commands']:
-        require(shutil.which(cmd),f'Tool not found: {cmd}')
-    return c,p,value
+    require(c['kind'] in p['kinds'] and c['architecture'] == architecture(c['kind']),
+            'Architecture or profile mismatch')
+    require(c['name'].strip(), 'Project name required')
+    for d in folders(c['architecture']):
+        require(P(d).is_dir(), f'Missing directory: {d}')
+    needed = ['docs/vision.md', 'docs/architecture.md'] + [f'docs/decisions/{x}.md' for x in DECISIONS.values()]
+    for path in needed + [f'specs/{s}/spec.md' for s in specs]:
+        require(P(path).is_file(), f'Missing file: {path}')
+    for path in base_docs() + [P('specs', s, 'spec.md') for s in specs]:
+        check_doc(path)
+    for spec in specs:
+        paths_for(spec)
+    for key, name in DECISIONS.items():
+        require(f'[{c[key]}]' in text(f'docs/decisions/{name}.md'), f'The decision record must include [{c[key]}]')
+    for s in skills(p, c['kind']):
+        for root in ['.agents/skills', '.claude/skills']:
+            copy = P(root, s, 'SKILL.md')
+            require(copy.is_file(), f'Missing file: {copy}')
+            require(text(copy) == text(f'catalog/{s}/SKILL.md'), f'Skill mismatch: {copy}')
+    for path, data in p['config'].items():
+        require(all(read(path).get(k) == v for k, v in json.loads(data).items()),
+                f'Profile configuration changed: {path}')
+    return c, p
+
+
+def ready(c):
+    """Permission to code: a current base and at least one current spec."""
+    require(approval('base', c) != 'missing', 'Approval missing: base')
+    require(approval('base', c) == 'current', 'Approval is stale: base')
+    states = {s: approval(s, c) for s in spec_ids()}
+    stale = [s for s, x in states.items() if x == 'stale']
+    require(not stale, f'Approval is stale: {", ".join(stale)}')
+    approved = [s for s, x in states.items() if x == 'current']
+    require(approved, 'No approved spec')
+    drafts = [s for s, x in states.items() if x == 'missing']
+    if drafts:
+        print('Unapproved drafts:', *drafts)
+    return approved
+
+
+def approve(a):
+    require(a.scope == 'base' or a.scope in spec_ids(), f'Unknown spec: {a.scope}')
+    c, _ = validate([] if a.scope == 'base' else [a.scope])
+    require(a.owner.strip(), 'Owner required')
+    require(sys.stdin.isatty(), 'A human must approve from an interactive terminal')
+    print(f'Files covered by {a.scope}:', *scope_files(a.scope, c), sep='\n  ')
+    require(input(f'Type "{a.scope}" to confirm that you reviewed them: ').strip() == a.scope, 'Approval cancelled')
+    path = P('approvals', f'{a.scope}.json')
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(dump(dict(owner=a.owner, digest=digest(a.scope, c))), encoding='utf-8')
+
+
+# --- Code rules ---
+
+def code_files():
+    for root, dirs, names in os.walk('.'):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for name in names:
+            path = P(root, name)
+            if path.suffix in CODE_EXT:
+                yield path
+
+
+def check_places(profile):
+    """No code may sit outside the checks."""
+    for path in code_files():
+        require(len(path.parts) > 1, f'CODE-01 code at root: {path}')
+        require(path.parts[0] in CODE_DIRS, f'CODE-01 code outside src: {path}')
+        if path.parts[0] == 'src':
+            require(path.suffix == '.' + profile['ext'], f'CODE-02 profile does not check this file type: {path}')
+
+
+def python_imports(path, body):
+    """Full dotted names. Relative imports are resolved from the file location."""
+    result = []
+    for n in ast.walk(ast.parse(body, filename=str(path))):
+        if isinstance(n, ast.Import):
+            result += [a.name for a in n.names]
+        elif isinstance(n, ast.ImportFrom):
+            base = list(path.parent.parts[:len(path.parent.parts) - n.level + 1]) if n.level else []
+            module = '.'.join(base + ([n.module] if n.module else []))
+            result += [module] + [f'{module}.{a.name}' for a in n.names]
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == '__import__':
+            result.append('importlib')
+    return result
+
+
+JS_TOKEN = re.compile(r"""("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|//[^\n]*|/\*.*?\*/""", re.S)
+JS_IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]""")
+
+
+def js_imports(path, body):
+    clean = JS_TOKEN.sub(lambda m: m.group(1) or ' ', body)
+    return [posixpath.normpath(posixpath.join(path.parent.as_posix(), x)) if x.startswith('.') else x
+            for x in JS_IMPORT.findall(clean)]
+
+
+def layer_of(name):
+    parts = re.split(r'[./]', name)
+    if parts[0] == 'src':
+        parts = parts[1:]
+    return parts[0] if parts and parts[0] in LAYERS else None
+
+
+def check_layers(path, imports, profile):
+    if path.name in ENTRYPOINTS and len(path.parts) == 2:
+        return
+    layer = path.parts[1]
+    require(layer in LAYERS and len(path.parts) > 2, f'Missing layer: {path}')
+    for item in imports:
+        target = layer_of(item)
+        require(target not in FORBIDDEN[layer], f'ARCH-01 {path}: {item}')
+        if layer != 'adapters':
+            require(item.split('.')[0] != 'importlib', f'ARCH-02 dynamic import: {path}')
+        if layer == 'domain' and target != 'domain' and item not in ('', 'src'):
+            require(item.split('.')[0] in profile['domain_allow'], f'ARCH-03 domain depends on an external module {path}: {item}')
+
 
 def run(*cmd):
-    subprocess.run(cmd,check=True)
+    subprocess.run(cmd, check=True)
 
-def verify(c,p):
-    ext = p['ext']
-    files = list(P('src').rglob('*.'+ext))
-    require(files,'No source files in src')
-    pattern = 'test_*.py' if ext=='py' else '*.test.mjs'
-    tests = list(P('checks').rglob(pattern))
-    require(tests,'No tests found')
-    for path in files+tests:
-        body = path.read_text()
-        if ext=='py':
-            tree = ast.parse(body,filename=str(path))
-            imports = [n.module or '' for n in ast.walk(tree) if isinstance(n,ast.ImportFrom)]
-            imports += [a.name for n in ast.walk(tree) if isinstance(n,ast.Import) for a in n.names]
-            imports += [a.name for n in ast.walk(tree) if isinstance(n,ast.ImportFrom) for a in n.names]
-        else:
-            run('node','--check',str(path))
-            imports = re.findall(r"""(?:from\s*|import\s*\(?\s*|require\s*\(\s*)['"]([^'"]+)""",body)
-        if c['architecture']=='modular' and path.parts[0]=='src':
-            require(path.parts[1] in ['domain','application','adapters'] or path.name in ['__init__.py','main.py','main.mjs'],f'Missing layer: {path}')
-            forbidden = {'domain':{'adapters','application'},'application':{'adapters'}}.get(path.parts[1],set())
-            for item in imports:
-                require(not forbidden.intersection(re.split(r'[./]',item)),f'ARCH-01 {path}: {item}')
-    if ext=='py':
-        import unittest, tempfile
-        cache = tempfile.TemporaryDirectory()
-        sys.pycache_prefix = cache.name
+
+def verify(c, p):
+    for cmd in p['commands']:
+        require(shutil.which(cmd), f'Tool not found: {cmd}')
+    check_places(p)
+    python = p['ext'] == 'py'
+    sources = sorted(P('src').rglob('*.' + p['ext']))
+    require(sources, 'No source files in src')
+    tests = sorted(P('checks').rglob('test_*.py' if python else '*.test.mjs'))
+    require(tests, 'No tests found')
+    for path in sources + tests:
+        if not python:
+            run('node', '--check', str(path))
+        imports = (python_imports if python else js_imports)(path, text(path))
+        if c['architecture'] == 'modular' and path.parts[0] == 'src':
+            check_layers(path, imports, p)
+    check_scope(c)
+    (python_tests if python else node_tests)(tests)
+
+
+def python_tests(_):
+    with tempfile.TemporaryDirectory() as cache:
+        sys.pycache_prefix = cache
         sys.dont_write_bytecode = True
         suite = unittest.defaultTestLoader.discover('checks')
-        require(suite.countTestCases(),'0 tests')
+        require(suite.countTestCases(), '0 tests')
         result = unittest.TextTestRunner().run(suite)
-        cache.cleanup()
-        require(result.wasSuccessful() and result.testsRun>len(result.skipped),'Tests failed')
-    else:
-        result = subprocess.run(['node','--test','--test-reporter=tap',*map(str,tests)],text=True,stdout=subprocess.PIPE)
-        print(result.stdout)
-        require(result.returncode == 0 and re.search(r'^# pass [1-9]',result.stdout,re.M),'JS tests failed')
+    require(result.wasSuccessful() and result.testsRun > len(result.skipped), 'Tests failed')
+
+
+def node_tests(tests):
+    result = subprocess.run(['node', '--test', '--test-reporter=tap', *map(str, tests)],
+                            encoding='utf-8', stdout=subprocess.PIPE)
+    print(result.stdout)
+    require(result.returncode == 0 and re.search(r'^# pass [1-9]', result.stdout, re.M), 'JS tests failed')
+
+
+# --- Commands ---
+
+def ci():
+    """Plan PR: documents. Code PR: approvals and code. Template: no project leftovers."""
+    if not P('project.json').exists():
+        left = [x for x in ['src', 'checks', 'specs', 'approvals'] if P(x).exists()]
+        require(not left, f'project.json is missing but project files exist: {left}')
+        for path in code_files():
+            require(path.parts[0] in CODE_DIRS, f'CODE-01 project not initialized: {path}')
+        return 'template'
+    has_code = any(x.parts[0] in ('src', 'checks') or x.parts[0] not in CODE_DIRS
+                   for x in code_files()) or any(
+        f.is_file() and f.name != '.gitkeep' and '__pycache__' not in f.parts
+        for root in ('src', 'checks') for f in P(root).rglob('*'))
+    if not has_code:
+        validate(spec_ids())
+        return 'plan'
+    c, p = validate(ready(read('project.json')))
+    verify(c, p)
+    return 'code'
+
 
 def main():
-    sys.path.insert(0,str(P.cwd()))
+    sys.path.insert(0, str(P.cwd()))
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser()
-    sub = parser.add_subparsers(required=True,dest='action')
+    sub = parser.add_subparsers(required=True, dest='action')
     i = sub.add_parser('init')
     i.add_argument('name')
-    i.add_argument('kind',choices=['api','cli','web'])
-    i.add_argument('stack',choices=profiles())
-    sub.add_parser('approve').add_argument('owner')
-    for name in ['plan','ready','verify']:
-        sub.add_parser(name)
+    i.add_argument('kind', choices=['api', 'cli', 'web'])
+    i.add_argument('stack', choices=profiles())
+    x = sub.add_parser('approve')
+    x.add_argument('scope', help='base or a spec folder such as 001')
+    x.add_argument('owner')
+    for name in ['plan', 'ready', 'verify', 'ci']:
+        command = sub.add_parser(name)
+        if name == 'ready':
+            command.add_argument('--path')
     a = parser.parse_args()
-    if a.action=='init':
+    note = ''
+    if a.action == 'init':
         return init(a)
-    c,p,value = validate()
-    if a.action=='approve':
-        require(a.owner.strip(),'Owner required')
-        P('approval.json').write_text(dump(dict(owner=a.owner,digest=value)))
-    elif a.action!='plan':
-        approval = read('approval.json')
-        require(approval['owner'].strip() and approval['digest']==value,'Approval is stale')
-        if a.action=='verify':
-            verify(c,p)
-    print('PASS',a.action,c['name'])
+    if a.action == 'approve':
+        approve(a)
+    elif a.action == 'ci':
+        note = ci()
+    elif a.action == 'plan':
+        validate(spec_ids())
+    else:
+        c, p = validate(ready(read('project.json')))
+        if a.action == 'ready':
+            check_scope(c, a.path)
+        if a.action == 'verify':
+            verify(c, p)
+    print('PASS', a.action, note)
 
-if __name__=='__main__':
+
+if __name__ == '__main__':
     try:
         main()
-    except (OSError,ValueError,KeyError,SyntaxError,subprocess.CalledProcessError) as e:
+    except (OSError, ValueError, KeyError, SyntaxError, subprocess.CalledProcessError) as e:
         sys.exit(f'STOP: {e}')

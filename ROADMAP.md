@@ -1,4 +1,4 @@
-# AI Engineer • v0.1.0
+# AI Engineer • v0.2.0
 | ID | Status | Depends on | Acceptance criterion |
 |---|---|---|---|
 | T01 | Done | — | Record evidence for product, stack and architecture decisions |
@@ -7,8 +7,14 @@
 | T04 | Done | T03 | Run CI and test temporary projects |
 | T05 | Done | T04 | Verify the public GitHub template URL |
 | T10 | Done | T05 | English main branch with a link to the original Uzbek README on uz |
+| T11 | Done | T05 | Approve base and each spec separately |
+| T12 | Done | T11 | CI separates plan and code stages, installs dependencies and scans for secrets |
+| T13 | Done | T11 | Hook blocks unapproved code and agent self-approval |
+| T14 | Done | T05 | Failing examples cover ARCH-01 to ARCH-03, CODE-01 and CODE-02 |
+| T15 | Done | T11, T14 | Enforce approved file lists in local checks and CI |
 
 ## Work log
+Codex • T15 • tools, hooks, tests, docs, CI • 18 local tests passed, including the draft 002 regression and both CLI profiles.
 Codex • T01–T04 • docs, profiles, catalog, tools, tests, .github • python3.13 -m unittest discover -s tests
 
 T01–T04 • All five local tests passed. Fixed a Python cache regression.
