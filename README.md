@@ -1,4 +1,4 @@
-# AI Engineer Template · 0.2.0
+# AI Engineer Template · 0.3.0
 
 [O‘zbekcha README](https://github.com/Begmamatov/ai-engineer-template/blob/uz/README.md)
 
@@ -6,7 +6,7 @@ Start each project with a decision record, a testable specification and a human 
 
 ## Start a project
 
-Choose **Use this template** on GitHub. Run commands from the root of your new repository. Use Python 3.13 and Node.js 22 or later. The template tests use both runtimes. No third-party packages are required.
+Choose **Use this template** on GitHub. Run commands from the root of your new repository. Use Python 3.13 and Node.js 22 or later. The template tests use both runtimes. Framework builds also require Maven Central and npm access. Use Java 21, Maven 3.9 and Node 22.12+ for the full suite.
 
 1. Complete the [product vision](docs/vision.md). Name the user, problem, primary workflow, MVP boundaries and a measurable outcome.
 2. Compare two options in the [stack decision](docs/decisions/001-stack.md). Consider cost, maintenance, team experience and evidence from a small experiment. Label assumptions.
@@ -14,11 +14,22 @@ Choose **Use this template** on GitHub. Run commands from the root of your new r
 
 | Project | Stack marker | Architecture marker | Required checks |
 |---|---|---|---|
+| api | [spring] | [modular] | Java 21, Spring Boot 4, JUnit, Maven clean verify |
+| web | [react] | [simple] | Strict TypeScript, Vitest, Vite build |
 | api | [python] or [javascript] | [modular] | Layer imports, syntax and tests |
 | cli | [python] or [javascript] | [simple] | Syntax and tests |
 | web | [javascript] | [simple] | ESM syntax and Node tests |
 
-For example, initialize a Python API once with this command.
+### Framework quick start
+
+Use a separate template copy for each app. Choose **one** initialization command per copy.
+
+- Spring Boot API: `python3 tools/engine.py init MyApi api spring`. Use `src/main/java/example/App.java` and `src/test/java/example/AppTest.java` in files.txt. Put domain, application and adapters packages below your application package. Use Java imports on separate lines. Maven runs JUnit and builds the executable JAR in target/.
+- React web: `python3 tools/engine.py init MyWeb web react`. Run `npm install` and commit package-lock.json. List `src/main.tsx`, `src/components/App.tsx` and `checks/App.test.tsx` in files.txt. Mount to #root. Use `npm run dev` for local development.
+
+Initialization creates configuration and empty source folders. Follow steps 4–8 before implementing features. The [build examples](tests/smoke_stacks.py) show working source and tests. Run `python3 -m unittest discover -s tests -p smoke_stacks.py` for both builds in temporary projects. React tests render static markup without a browser. The Java import check is a convention check, not a full dependency analysis.
+
+Alternatively, initialize a Python API.
 
 ```sh
 python3 tools/engine.py init MyService api python
@@ -48,9 +59,9 @@ python3 tools/engine.py approve 001 Owner
 python3 tools/engine.py ready
 ```
 
-`base` covers `docs/`, `project.json` and the selected profile. Each spec has its own approval, so adding or editing a spec does not invalidate `base`.
+`base` covers `docs/`, `project.json` the selected profile and generated framework configuration. Each spec has its own approval, so adding or editing a spec does not invalidate `base`.
 
-7. After `PASS ready`, write tests and implement the feature. For an API, put business rules in `src/domain`, use cases in `src/application` and external integrations in `src/adapters`. Domain code must not import application or adapter code. Application code must not import adapters. CLI and web projects use `src` directly. Use `checks/test_*.py` for Python tests and `checks/*.test.mjs` for Node tests. Save JavaScript as `.mjs`. CI installs Python packages from `requirements.txt` and Node packages from `package-lock.json`.
+7. After `PASS ready`, write tests and implement the feature. For a Python or JavaScript API, put business rules in `src/domain`, use cases in `src/application` and external integrations in `src/adapters`. Domain code must not import application or adapter code. Application code must not import adapters. CLI and web projects use `src` directly. Use `checks/test_*.py` for Python tests and `checks/*.test.mjs` for Node tests. Save JavaScript as `.mjs`. CI installs Python packages from `requirements.txt` and Node packages from `package-lock.json`.
 
 ```sh
 python3 tools/engine.py verify

@@ -1,4 +1,4 @@
-"""AI Engineer 0.2.0. Run from the project root."""
+"""AI Engineer 0.3.0. Run from the project root."""
 import argparse
 import ast
 import hashlib
@@ -16,9 +16,9 @@ from pathlib import Path as P
 LAYERS = ['domain', 'application', 'adapters']
 FORBIDDEN = {'domain': {'application', 'adapters'}, 'application': {'adapters'}, 'adapters': set()}
 ENTRYPOINTS = ['__init__.py', 'main.py', 'main.mjs']
-CODE_EXT = {'.py', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'}
+CODE_EXT = {'.java', '.py', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'}
 CODE_DIRS = {'src', 'checks', 'tools', 'tests', '.claude'}
-SKIP_DIRS = {'.git', 'node_modules', '.venv', 'venv', 'dist', 'build', '__pycache__'}
+SKIP_DIRS = {'target', '.git', 'node_modules', '.venv', 'venv', 'dist', 'build', '__pycache__'}
 DECISIONS = {'stack': '001-stack', 'architecture': '002-architecture'}
 
 
@@ -73,6 +73,8 @@ def init(a):
     targets = {f'{root}/{s}/SKILL.md': text(f'catalog/{s}/SKILL.md')
                for s in skills(profile, a.kind) for root in ['.agents/skills', '.claude/skills']}
     targets.update(profile['config'])
+    for path in profile.get('files', []):
+        targets[path] = text(P('profiles', a.stack, path))
     targets['specs/001/spec.md'] = text('templates/spec.md')
     targets['specs/001/files.txt'] = '# List exact src/ and checks/ paths, one per line.\n'
     targets['project.json'] = dump(config)
@@ -80,7 +82,7 @@ def init(a):
         require(not P(path).exists(), f'File already exists: {path}')
     for path, data in targets.items():
         write(path, data)
-    for d in folders(config['architecture']):
+    for d in profile.get('folders', folders(config['architecture'])):
         P(d).mkdir(parents=True, exist_ok=True)
         P(d, '.gitkeep').touch()
     print(dump(config), 'Skills:', *skills(profile, a.kind))
@@ -126,7 +128,8 @@ def check_scope(config, extra=None):
 def scope_files(scope, config):
     """base covers product, stack and architecture. Each spec is approved on its own."""
     if scope == 'base':
-        return base_docs() + [P('project.json'), P(f"profiles/{config['stack']}.json")]
+        extra = [P(x) for x in profiles()[config['stack']].get('files', [])]
+        return base_docs() + extra + [P('project.json'), P(f"profiles/{config['stack']}.json")]
     return [P('specs', scope, name) for name in ('spec.md', 'files.txt')]
 
 
@@ -171,7 +174,7 @@ def validate(specs):
     require(c['kind'] in p['kinds'] and c['architecture'] == architecture(c['kind']),
             'Architecture or profile mismatch')
     require(c['name'].strip(), 'Project name required')
-    for d in folders(c['architecture']):
+    for d in p.get('folders', folders(c['architecture'])):
         require(P(d).is_dir(), f'Missing directory: {d}')
     needed = ['docs/vision.md', 'docs/architecture.md'] + [f'docs/decisions/{x}.md' for x in DECISIONS.values()]
     for path in needed + [f'specs/{s}/spec.md' for s in specs]:
@@ -190,6 +193,14 @@ def validate(specs):
     for path, data in p['config'].items():
         require(all(read(path).get(k) == v for k, v in json.loads(data).items()),
                 f'Profile configuration changed: {path}')
+    if c['stack'] == 'react':
+        package = read('package.json')
+        expected = read('profiles/react/package.json')
+        require(package['scripts'].items() >= expected['scripts'].items(), 'Missing React scripts')
+        require(read('tsconfig.json')['compilerOptions'].get('strict') is True, 'Strict TypeScript required')
+        require('/src/main.tsx' in text('index.html'), 'Missing React entry point')
+    if c['stack'] == 'spring':
+        require('spring-boot-starter-webmvc' in text('pom.xml'), 'Missing Spring MVC')
     return c, p
 
 
@@ -236,8 +247,11 @@ def check_places(profile):
     for path in code_files():
         require(len(path.parts) > 1, f'CODE-01 code at root: {path}')
         require(path.parts[0] in CODE_DIRS, f'CODE-01 code outside src: {path}')
-        if path.parts[0] == 'src':
-            require(path.suffix == '.' + profile['ext'], f'CODE-02 profile does not check this file type: {path}')
+        if path.parts[0] in ('src', 'checks'):
+            extensions = {'.tsx', '.ts'} if profile['ext'] == 'tsx' else {'.' + profile['ext']}
+            if profile['ext'] == 'java':
+                require(path.parts[:3] in [('src','main','java'), ('src','test','java')], f'CODE-02 Java path: {path}')
+            require(path.suffix in extensions, f'CODE-02 profile does not check this file type: {path}')
 
 
 def python_imports(path, body):
@@ -294,6 +308,27 @@ def verify(c, p):
     for cmd in p['commands']:
         require(shutil.which(cmd), f'Tool not found: {cmd}')
     check_places(p)
+    if c['stack'] == 'spring':
+        check_scope(c)
+        require(any(P('src/test/java').rglob('*.java')), 'No Java tests')
+        for path in P('src/main/java').rglob('*.java'):
+            imports = re.findall(r'^\s*import\s+(?:static\s+)?([\w.]+)', text(path), re.M)
+            for layer in ('domain', 'application'):
+                if layer in path.parts:
+                    for item in imports:
+                        require(not FORBIDDEN[layer].intersection(item.split('.')), f'ARCH-01 {path}: {item}')
+                        if layer == 'domain':
+                            require(not item.startswith('org.springframework.'), f'ARCH-03 {path}: {item}')
+        run('mvn', '-B', '-ntp', 'clean', 'verify')
+        return
+    if c['stack'] == 'react':
+        check_scope(c)
+        require(P('package-lock.json').is_file(), 'Run npm install and commit package-lock.json')
+        require(P('src/main.tsx').is_file(), 'Missing src/main.tsx')
+        require(any(P('checks').rglob('*.test.ts*')), 'No TypeScript tests')
+        for script in ('typecheck', 'test', 'build'):
+            run('npm', 'run', script)
+        return
     python = p['ext'] == 'py'
     sources = sorted(P('src').rglob('*.' + p['ext']))
     require(sources, 'No source files in src')

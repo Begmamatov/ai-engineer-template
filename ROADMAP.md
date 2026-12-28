@@ -1,4 +1,4 @@
-# AI Engineer • v0.2.0
+# AI Engineer • v0.3.0
 | ID | Status | Depends on | Acceptance criterion |
 |---|---|---|---|
 | T01 | Done | — | Record evidence for product, stack and architecture decisions |
@@ -12,8 +12,10 @@
 | T13 | Done | T11 | Hook blocks unapproved code and agent self-approval |
 | T14 | Done | T05 | Failing examples cover ARCH-01 to ARCH-03, CODE-01 and CODE-02 |
 | T15 | Done | T11, T14 | Enforce approved file lists in local checks and CI |
+| T16 | Done | T15 | Spring Boot API and React TypeScript web profiles pass clean build tests |
 
 ## Work log
+Codex • T16 • profiles, catalog, engine, tests, CI and guides • run template and stack tests.
 Codex • T15 • tools, hooks, tests, docs, CI • 18 local tests passed, including the draft 002 regression and both CLI profiles.
 Codex • T01–T04 • docs, profiles, catalog, tools, tests, .github • python3.13 -m unittest discover -s tests
 

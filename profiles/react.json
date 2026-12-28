@@ -1,0 +1,5 @@
+{
+  "kinds":["web"], "skill":"react-check", "commands":["node","npm"], "ext":"tsx",
+  "folders":["src","src/components","checks"],
+  "files":["package.json","tsconfig.json","index.html"], "config":{}
+}
