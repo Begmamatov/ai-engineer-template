@@ -1,13 +1,13 @@
 ---
 name: cli-design
-description: CLI interfeysi uchun ishlating.
+description: Use for CLI interfaces.
 ---
-# CLI interfeysi
-Kirish manbasi — joriy spec, loyiha profili va tegishli diff.
-Joriy vazifa bilan cheklaning. Rejalashda kod yozmang.
-Argumentlar, stdout, stderr va chiqish kodini belgilang.
+# CLI interfaces
+Read the current spec, project profile and relevant diff.
+Stay within the current task. Do not write code during planning.
+Define arguments, stdout, stderr and exit codes.
 
-Misol — To‘g‘ri argument 0, noto‘g‘ri argument nolga teng bo‘lmagan kod beradi.
+Example — Valid arguments produce exit code 0. Invalid arguments produce a nonzero exit code.
 
-Natijada mezon, dalil va tekshirilmagan qismlarni yozing.
-Koddan oldin python3 tools/engine.py ready, keyin python3 tools/engine.py verify.
+Report the criteria, evidence and any gaps in verification.
+Run python3 tools/engine.py ready before coding and python3 tools/engine.py verify afterward.

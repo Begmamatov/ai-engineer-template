@@ -1,22 +1,22 @@
 # architecture
 
-## Kontekst va tashqi tizimlar
+## System context and integrations
 TODO
 
-## Modul chegaralari
+## Module boundaries
 TODO
 
-## Ma’lumot oqimi va saqlash
+## Data flow and storage
 TODO
 
-## Kirish huquqi
+## Access control
 TODO
 
-## Xato holatlari
+## Failure scenarios
 TODO
 
-## Yuklama va kechikish
+## Load and latency
 TODO
 
-## Monitoring va qaytarish
+## Monitoring and rollback
 TODO

@@ -1,13 +1,13 @@
 ---
 name: api-design
-description: API kontrakti uchun ishlating.
+description: Use for API contracts.
 ---
-# API kontrakti
-Kirish manbasi — joriy spec, loyiha profili va tegishli diff.
-Joriy vazifa bilan cheklaning. Rejalashda kod yozmang.
-So‘rov, javob, ruxsat, takroriy so‘rov va xatolarni yozing. Domain tashqi adapterga bog‘lanmasin.
+# API contracts
+Read the current spec, project profile and relevant diff.
+Stay within the current task. Do not write code during planning.
+Specify requests, responses, permissions, retries and errors. Keep the domain independent of external adapters.
 
-Misol — Yaratish 201, ruxsatsiz so‘rov 401.
+Example — Creation returns 201. An unauthenticated request returns 401.
 
-Natijada mezon, dalil va tekshirilmagan qismlarni yozing.
-Koddan oldin python3 tools/engine.py ready, keyin python3 tools/engine.py verify.
+Report the criteria, evidence and any gaps in verification.
+Run python3 tools/engine.py ready before coding and python3 tools/engine.py verify afterward.

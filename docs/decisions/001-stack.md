@@ -1,16 +1,16 @@
 # 001-stack
 
-## Tanlov
+## Decision
 TODO
 
-## Muqobil
+## Alternative
 TODO
 
-## Xarajat va tajriba
+## Cost and team experience
 TODO
 
-## Sinov dalili
+## Test evidence
 TODO
 
-## Qayta ko‘rish sharti
+## When to revisit
 TODO

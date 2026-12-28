@@ -24,7 +24,7 @@ class TestEngine(unittest.TestCase):
 
     def setup_project(self,kind='api',stack='python'):
         self.call('init','Example',kind,stack)
-        self.assertIn('Tugallanmagan',self.call('plan',ok=False))
+        self.assertIn('Incomplete',self.call('plan',ok=False))
         for folder in ['docs','specs']:
             for f in (self.root/folder).rglob('*.md'):
                 f.write_text(f.read_text().replace('TODO',f'Fixture for [{stack}] and [{"modular" if kind=="api" else "simple"}].'))
@@ -48,7 +48,7 @@ class TestEngine(unittest.TestCase):
         (self.root/'docs/vision.md').open('a').close()
         with (self.root/'docs/vision.md').open('a') as out:
             out.write('changed')
-        self.assertIn('eskirgan',self.call('ready',ok=False))
+        self.assertIn('stale',self.call('ready',ok=False))
 
     def test_web(self):
         self.setup_project('web','javascript')
@@ -56,17 +56,17 @@ class TestEngine(unittest.TestCase):
         (self.root/'checks/core.test.mjs').write_text("import test from 'node:test'; import {x} from '../src/core.mjs'; import assert from 'node:assert/strict'; test('x',()=>assert.equal(x,1))")
         self.call('verify')
         (self.root/'package.json').write_text('{}')
-        self.assertIn('konfiguratsiyasi',self.call('plan',ok=False))
+        self.assertIn('configuration',self.call('plan',ok=False))
 
     def test_cli(self):
         self.setup_project('cli')
         shutil.rmtree(self.root/'src')
-        self.assertIn('Papka',self.call('ready',ok=False))
+        self.assertIn('directory',self.call('ready',ok=False))
 
     def test_skill(self):
         self.setup_project('api','javascript')
         (self.root/'.agents/skills/api-design/SKILL.md').unlink()
-        self.assertIn('yetishmaydi',self.call('ready',ok=False))
+        self.assertIn('Missing file',self.call('ready',ok=False))
 
     def test_invalid(self):
         self.call('init','X','web','python',ok=False)

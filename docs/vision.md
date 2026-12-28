@@ -1,22 +1,22 @@
 # vision
 
-## Muammo
+## Problem
 TODO
 
-## Foydalanuvchi
+## Target user
 TODO
 
-## Asosiy oqim
+## Primary workflow
 TODO
 
-## MVP chegarasi
+## MVP scope
 TODO
 
-## Qamrovdan tashqari
+## Out of scope
 TODO
 
-## O‘lchanadigan muvaffaqiyat
+## Success metric
 TODO
 
-## Maxfiylik va budjet
+## Privacy and budget
 TODO

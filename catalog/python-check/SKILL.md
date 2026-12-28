@@ -1,13 +1,13 @@
 ---
 name: python-check
-description: Python kodi uchun ishlating.
+description: Use for Python changes.
 ---
-# Python kodi
-Kirish manbasi — joriy spec, loyiha profili va tegishli diff.
-Joriy vazifa bilan cheklaning. Rejalashda kod yozmang.
-Importlarni va istisnolarni tekshiring. checks/test_*.py ichida unittest yozing.
+# Python changes
+Read the current spec, project profile and relevant diff.
+Stay within the current task. Do not write code during planning.
+Check imports and exceptions. Write unittest cases in checks/test_*.py.
 
-Misol — To‘g‘ri qiymat qaytadi, bo‘sh kirish ValueError beradi.
+Example — Valid input returns a value. Empty input raises ValueError.
 
-Natijada mezon, dalil va tekshirilmagan qismlarni yozing.
-Koddan oldin python3 tools/engine.py ready, keyin python3 tools/engine.py verify.
+Report the criteria, evidence and any gaps in verification.
+Run python3 tools/engine.py ready before coding and python3 tools/engine.py verify afterward.

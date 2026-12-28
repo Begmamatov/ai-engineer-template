@@ -1,13 +1,13 @@
 ---
 name: node-check
-description: JavaScript ESM kodi uchun ishlating.
+description: Use for JavaScript ESM changes.
 ---
-# JavaScript ESM kodi
-Kirish manbasi — joriy spec, loyiha profili va tegishli diff.
-Joriy vazifa bilan cheklaning. Rejalashda kod yozmang.
-checks/*.test.mjs ichida node:test va node:assert/strict ishlating. Asinxron chaqiruvlarni kuting.
+# JavaScript ESM changes
+Read the current spec, project profile and relevant diff.
+Stay within the current task. Do not write code during planning.
+Use node:test and node:assert/strict in checks/*.test.mjs. Await asynchronous calls.
 
-Misol — Promise bajariladi, xatoda assert.rejects ishlaydi.
+Example — A valid request resolves. Check failures with assert.rejects.
 
-Natijada mezon, dalil va tekshirilmagan qismlarni yozing.
-Koddan oldin python3 tools/engine.py ready, keyin python3 tools/engine.py verify.
+Report the criteria, evidence and any gaps in verification.
+Run python3 tools/engine.py ready before coding and python3 tools/engine.py verify afterward.

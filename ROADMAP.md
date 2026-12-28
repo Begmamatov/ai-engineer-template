@@ -1,22 +1,26 @@
 # AI Engineer • v0.1.0
-| ID | Holat | Bog‘liq | Qabul mezoni |
+| ID | Status | Depends on | Acceptance criterion |
 |---|---|---|---|
-| T01 | Tayyor | — | Mahsulot, stack va arxitektura uchun dalilli qaror |
-| T02 | Tayyor | T01 | Profil papka, skill va tekshiruvlarni tanlaydi |
-| T03 | Tayyor | T02 | Tasdiqsiz, eskirgan yoki buzilgan loyiha bloklanadi |
-| T04 | Tayyor | T03 | CI va vaqtinchalik namunalar bilan tekshirish |
-| T05 | Tayyor | T04 | Ochiq GitHub template manzili tekshirilgan |
+| T01 | Done | — | Record evidence for product, stack and architecture decisions |
+| T02 | Done | T01 | The profile selects folders, skills and checks |
+| T03 | Done | T02 | Reject missing approval, stale decisions and invalid projects |
+| T04 | Done | T03 | Run CI and test temporary projects |
+| T05 | Done | T04 | Verify the public GitHub template URL |
+| T10 | Done | T05 | English main branch with a link to the original Uzbek README on uz |
 
-## Ish jurnali
-Codex • T01–T04 • docs, profiles, tools, tests, .github • python3.13 -m unittest discover -s tests
+## Work log
+Codex • T01–T04 • docs, profiles, catalog, tools, tests, .github • python3.13 -m unittest discover -s tests
 
-T01–T04 • 5/5 lokal sinov o‘tdi. Python keshi regressiyasi tuzatildi.
-T05 • https://github.com/Begmamatov/ai-engineer-template sahifasida Public template va Use this template tekshirildi.
+T01–T04 • All five local tests passed. Fixed a Python cache regression.
 
-## Keyingi versiyalar
-| ID | Holat | Bog‘liq | Qabul mezoni |
+T05 • Verified Public template and Use this template at https://github.com/Begmamatov/ai-engineer-template.
+
+T10 • Codex • Translate root documents, templates, skills, validators and tests. Verify with the template suite and compare the Uzbek README against its original revision.
+
+## Upcoming releases
+| ID | Status | Depends on | Acceptance criterion |
 |---|---|---|---|
-| T06 | Reja | T04 | TypeScript va Next.js profilida strict typecheck, lint, build, brauzer sinovi |
-| T07 | Reja | T04 | Python profilida Ruff, mypy, dependency va secret tekshiruvi |
-| T08 | Reja | T06, T07 | Bir xil vazifada skill bilan va skillsiz sifat, vaqt, token, xarajat hisoboti |
-| T09 | Reja | T05 | Majburiy review va CI orqali himoyalangan merge amaliy sinovi |
+| T06 | Planned | T04 | Strict type checking, lint, build and browser tests for TypeScript and Next.js |
+| T07 | Planned | T04 | Ruff, mypy, dependency and secret checks for Python |
+| T08 | Planned | T06, T07 | Compare quality, time, tokens and cost on identical tasks with and without skills |
+| T09 | Planned | T05 | Test a protected merge with required review and CI |

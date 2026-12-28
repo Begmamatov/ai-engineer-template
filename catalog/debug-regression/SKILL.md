@@ -1,13 +1,13 @@
 ---
 name: debug-regression
-description: Xatoni tuzatish uchun ishlating.
+description: Use for bug fixes.
 ---
-# Xatoni tuzatish
-Kirish manbasi — joriy spec, loyiha profili va tegishli diff.
-Joriy vazifa bilan cheklaning. Rejalashda kod yozmang.
-Xatoni takrorlang, avval yiqiladigan test yozing, sababni tuzating.
+# Bug fixes
+Read the current spec, project profile and relevant diff.
+Stay within the current task. Do not write code during planning.
+Reproduce the failure, write a failing test and fix the cause.
 
-Misol — Avval xato kuzatiladi, tuzatilgach test o‘tadi. Takrorlanmasa taxminni fakt deb yozmang.
+Example — The test fails before the fix and passes afterward. If reproduction fails, label any explanation as a hypothesis.
 
-Natijada mezon, dalil va tekshirilmagan qismlarni yozing.
-Koddan oldin python3 tools/engine.py ready, keyin python3 tools/engine.py verify.
+Report the criteria, evidence and any gaps in verification.
+Run python3 tools/engine.py ready before coding and python3 tools/engine.py verify afterward.

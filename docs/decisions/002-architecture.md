@@ -1,16 +1,16 @@
 # 002-architecture
 
-## Tanlov
+## Decision
 TODO
 
-## Muqobil
+## Alternative
 TODO
 
-## Bog‘liqlik yo‘nalishi
+## Dependency direction
 TODO
 
-## Kamchiliklar
+## Trade-offs
 TODO
 
-## Qayta ko‘rish sharti
+## When to revisit
 TODO
