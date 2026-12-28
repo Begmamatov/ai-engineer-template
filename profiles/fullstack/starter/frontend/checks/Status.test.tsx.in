@@ -1,0 +1,8 @@
+import { expect, test } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Status } from "../src/Status";
+
+test("shows connection status", () => {
+  expect(renderToStaticMarkup(<Status database="app" />)).toContain("Database: app");
+  expect(renderToStaticMarkup(<Status />)).toContain("API unavailable");
+});

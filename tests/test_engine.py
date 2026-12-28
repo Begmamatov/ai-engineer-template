@@ -280,3 +280,22 @@ class TestFrameworks(Base):
         self.put(java, 'import org.springframework.stereotype.Component;')
         self.put(test, 'class AppTest {}')
         self.stop('ARCH-03')
+
+class Fullstack(Base):
+    def setup_stack(self):
+        self.call('init','Example','fullstack','fullstack')
+        for folder in ('docs','specs'):
+            self.fill(folder,'fullstack','monorepo')
+        self.assertIn('ci plan',self.call('ci'))
+        self.stop('Approval missing','starter')
+        self.approve('base')
+        self.approve('001')
+        self.call('starter')
+
+    def test_starter(self):
+        self.setup_stack()
+        self.stop('already exists','starter')
+        self.put('frontend/src/other.ts','export const test = 0')
+        self.stop('SCOPE-01','ready')
+        self.put('contracts/openapi.json','{}')
+        self.stop('stale: base','ready')

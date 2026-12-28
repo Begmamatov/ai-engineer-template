@@ -10,3 +10,4 @@ Read only the skills relevant to your task. When editing an installed skill, upd
 
 - For Java Spring Boot APIs use spring-check and api-design.
 - For React TypeScript apps use react-check and web-design.
+- Fullstack: use fullstack-check with spring-check, react-check, api-design and web-design.

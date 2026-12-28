@@ -1,8 +1,39 @@
-# AI Engineer Template · 0.3.0
+# AI Engineer Template · 0.4.0
 
 Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatlashtiring, so‘ng profilni tekshirib, kodga o‘ting.
 
 [English README](https://github.com/Begmamatov/ai-engineer-template/blob/main/README.md)
+
+## Spring Boot va React bitta repoda
+
+Python 3.13, Java 21, Maven 3.9, Node 24 va Docker Compose v2+ kerak. Yangi template nusxasining ildizida bajaring.
+
+```sh
+python3 tools/engine.py init MyApp fullstack fullstack
+npm --prefix frontend install
+```
+
+docs/vision.md, docs/architecture.md, ikkala ADR va specs/001/spec.md ni to‘ldiring. Stack uchun [fullstack], arxitektura uchun [monorepo] yozing. specs/001/files.txt ichidagi fayllarni tekshiring. Namuna ilova PostgreSQL bazasi nomini ko‘rsatadi. Ikki tasdiqni loyiha egasi terminalda beradi. So‘ralganda avval base, keyin 001 yozing.
+
+```sh
+python3 tools/engine.py plan
+python3 tools/engine.py approve base Owner
+python3 tools/engine.py approve 001 Owner
+python3 tools/engine.py ready
+python3 tools/engine.py starter
+```
+
+starter mavjud fayllarni almashtirmaydi. DB_PASSWORD ni maxfiy .env faylida saqlang. Yangi loyihada .env bo‘lmasa, birinchi buyruqni bir marta bajaring.
+
+```sh
+(umask 077; set -C; echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env)
+python3 tools/engine.py verify
+docker compose up -d
+```
+
+Servislar ishga tushgach http://127.0.0.1:8080 ni oching. Nginx Vite natijasini ko‘rsatadi va /api/ so‘rovlarini Spring Boot’ga uzatadi. Faqat web porti lokal ochiladi. `docker compose down` bazadagi ma’lumotni saqlab qoladi. Bir xil volume uchun parolni saqlang. Kodni o‘zgartirgach konteynerlarni to‘xtating, verify ni bajaring va qayta ishga tushiring.
+
+Avval contracts/openapi.json ni yangilang. `npm --prefix frontend run generate` orqali frontend/src/generated/api.ts ni yarating. openapi-fetch klienti shu tiplardan foydalanadi. Lockfile va generatsiya qilingan tiplarni commitga qo‘shing. Kontrakt yoki konfiguratsiya o‘zgarsa base tasdig‘ini yangilang. Yangi funksiya uchun alohida raqamli spec va files.txt oching. CI namuna ilovani vaqtinchalik bazada Chrome orqali tekshiradi. Production oldidan namuna endpointini almashtiring.
 
 ## Boshlash
 

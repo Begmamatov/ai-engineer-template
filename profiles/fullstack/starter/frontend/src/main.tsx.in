@@ -1,0 +1,9 @@
+import { createRoot } from "react-dom/client";
+import { client } from "./client";
+import { Status } from "./Status";
+
+const root = createRoot(document.getElementById("root")!);
+root.render(<p>Connecting…</p>);
+client.GET("/api/status").then(({ data }) => {
+  root.render(<Status database={data?.database} />);
+}).catch(() => root.render(<Status />));
