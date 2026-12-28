@@ -16,6 +16,7 @@
 
 ## Work log
 Codex • T16 • profiles, catalog, engine, tests, CI and guides • run template and stack tests.
+React build • Use Node 24 with npm 11 after npm 10.9.9 failed while resolving the dependency tree.
 Codex • T15 • tools, hooks, tests, docs, CI • 18 local tests passed, including the draft 002 regression and both CLI profiles.
 Codex • T01–T04 • docs, profiles, catalog, tools, tests, .github • python3.13 -m unittest discover -s tests
 

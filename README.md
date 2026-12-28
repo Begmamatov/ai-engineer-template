@@ -6,7 +6,7 @@ Start each project with a decision record, a testable specification and a human 
 
 ## Start a project
 
-Choose **Use this template** on GitHub. Run commands from the root of your new repository. Use Python 3.13 and Node.js 22 or later. The template tests use both runtimes. Framework builds also require Maven Central and npm access. Use Java 21, Maven 3.9 and Node 22.12+ for the full suite.
+Choose **Use this template** on GitHub. Run commands from the root of your new repository. Use Python 3.13 and Node.js 24. The template tests use both runtimes. Framework builds also require Maven Central and npm access. Use Java 21, Maven 3.9 and Node 24 (npm 11) for the full suite.
 
 1. Complete the [product vision](docs/vision.md). Name the user, problem, primary workflow, MVP boundaries and a measurable outcome.
 2. Compare two options in the [stack decision](docs/decisions/001-stack.md). Consider cost, maintenance, team experience and evidence from a small experiment. Label assumptions.
