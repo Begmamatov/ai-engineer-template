@@ -1,0 +1,1 @@
+{"kinds":["api","cli","web"],"skill":"node-check","commands":["node"],"ext":"mjs","config":{"package.json":"{\"private\":true,\"type\":\"module\"}\n"}}
