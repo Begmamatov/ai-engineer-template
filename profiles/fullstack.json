@@ -1,0 +1,29 @@
+{
+  "kinds": [
+    "fullstack"
+  ],
+  "skill": "fullstack-check",
+  "commands": [
+    "java",
+    "mvn",
+    "node",
+    "npm",
+    "docker"
+  ],
+  "folders": [
+    "backend/src/main/java",
+    "backend/src/test/java",
+    "frontend/src",
+    "frontend/checks"
+  ],
+  "config": {},
+  "files": [
+    "backend/pom.xml",
+    "compose.yaml",
+    "contracts/openapi.json",
+    "frontend/index.html",
+    "frontend/package.json",
+    "frontend/tsconfig.json",
+    "nginx.conf"
+  ]
+}

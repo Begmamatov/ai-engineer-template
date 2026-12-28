@@ -1,0 +1,14 @@
+package example;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
+class AppTest {
+    @Test void returnsDatabaseName() {
+        JdbcTemplate db = mock(JdbcTemplate.class);
+        when(db.queryForObject("select current_database()", String.class)).thenReturn("app");
+        assertEquals("app", new App(db).status().database());
+    }
+}

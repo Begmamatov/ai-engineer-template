@@ -1,4 +1,4 @@
-# AI Engineer • v0.3.0
+# AI Engineer • v0.4.0
 | ID | Status | Depends on | Acceptance criterion |
 |---|---|---|---|
 | T01 | Done | — | Record evidence for product, stack and architecture decisions |
@@ -13,8 +13,10 @@
 | T14 | Done | T05 | Failing examples cover ARCH-01 to ARCH-03, CODE-01 and CODE-02 |
 | T15 | Done | T11, T14 | Enforce approved file lists in local checks and CI |
 | T16 | Done | T15 | Spring Boot API and React TypeScript web profiles pass clean build tests |
+| T17 | Done | T16 | Fullstack profile, generated client and PostgreSQL integration smoke test |
 
 ## Work log
+Codex • T17 • profiles, engine, guard, skills, tests, workflow and guides • template suite and Docker smoke.
 Codex • T16 • profiles, catalog, engine, tests, CI and guides • run template and stack tests.
 React build • Use Node 24 with npm 11 after npm 10.9.9 failed while resolving the dependency tree.
 Codex • T15 • tools, hooks, tests, docs, CI • 18 local tests passed, including the draft 002 regression and both CLI profiles.

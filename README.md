@@ -1,8 +1,39 @@
-# AI Engineer Template · 0.3.0
+# AI Engineer Template · 0.4.0
 
 [O‘zbekcha README](https://github.com/Begmamatov/ai-engineer-template/blob/uz/README.md)
 
 Start each project with a decision record, a testable specification and a human review. The template selects skills and checks for your project type and language.
+
+## Spring Boot + React monorepo
+
+Use a fresh copy with Python 3.13, Java 21, Maven 3.9, Node 24 and Docker Compose v2+. Run from the repository root.
+
+```sh
+python3 tools/engine.py init MyApp fullstack fullstack
+npm --prefix frontend install
+```
+
+Complete docs/vision.md, docs/architecture.md, the two decisions and specs/001/spec.md. Use [fullstack] and [monorepo] as the decision markers. Review the proposed paths in specs/001/files.txt. The initial example displays the PostgreSQL database name. The owner runs both approval commands interactively, confirming base and 001 in turn.
+
+```sh
+python3 tools/engine.py plan
+python3 tools/engine.py approve base Owner
+python3 tools/engine.py approve 001 Owner
+python3 tools/engine.py ready
+python3 tools/engine.py starter
+```
+
+Run starter once. It refuses to overwrite files. Set DB_PASSWORD in a private .env file. For a fresh project without one, use the following command once.
+
+```sh
+(umask 077; set -C; echo "DB_PASSWORD=$(openssl rand -hex 24)" > .env)
+python3 tools/engine.py verify
+docker compose up -d
+```
+
+Open http://127.0.0.1:8080 after startup. Nginx serves the Vite build and proxies /api/ to Spring Boot. Only the web port is published. Stop with `docker compose down` to retain database data. Keep the same password for that volume. For rebuilds, stop Compose first, verify and start again.
+
+Edit contracts/openapi.json first. Run `npm --prefix frontend run generate` to regenerate frontend/src/generated/api.ts. The openapi-fetch client uses those generated types. Commit the lockfile and generated types. Contract or framework configuration changes require fresh base approval. Use a separate numeric spec and files.txt for new features. CI checks the starter in Chrome with a disposable database. Replace the demo endpoint before deployment.
 
 ## Start a project
 

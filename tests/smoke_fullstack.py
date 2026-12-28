@@ -1,0 +1,35 @@
+"""Build a disposable monorepo and load its React page in Chrome."""
+import os
+import secrets
+import subprocess
+from unittest import mock
+from test_engine import Fullstack
+
+
+class LiveStack(Fullstack):
+    def test_database_to_browser(self):
+        self.setup_stack()
+        env = dict(DB_PASSWORD=secrets.token_hex(24), COMPOSE_PROJECT_NAME='smoke' + secrets.token_hex(5),
+                   WEB_PORT='18081')
+        def run(*args):
+            subprocess.run(args, cwd=self.root, check=True, timeout=300)
+
+        with mock.patch.dict(os.environ, env):
+            run('npm','--prefix','frontend','install','--no-audit','--no-fund')
+            self.assertIn('ci code', self.call('ci'))
+            run('npm','install','--no-save','--prefix','browser','playwright-core@1')
+            try:
+                run('docker','compose','up','-d')
+                run('curl','--retry','30','--retry-delay','2','--retry-all-errors','-fsS',
+                    'http://127.0.0.1:18081/api/status')
+                run('node','-e',"""const {chromium}=require('./browser/node_modules/playwright-core');
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',headless:true});
+  try {
+    const page=await browser.newPage();
+    await page.goto('http://127.0.0.1:18081');
+    await page.getByText('Database: app',{exact:true}).waitFor({timeout:15000});
+  } finally {await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1})""")
+            finally:
+                run('docker','compose','down','--volumes')

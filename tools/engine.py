@@ -1,4 +1,4 @@
-"""AI Engineer 0.3.0. Run from the project root."""
+"""AI Engineer 0.4.0. Run from the project root."""
 import argparse
 import ast
 import hashlib
@@ -53,15 +53,30 @@ def profiles():
 
 
 def architecture(kind):
+    if kind == 'fullstack':
+        return 'monorepo'
     return 'modular' if kind == 'api' else 'simple'
 
 
 def skills(profile, kind):
+    if kind == 'fullstack':
+        return ['feature-delivery', 'debug-regression', 'api-design', 'web-design',
+                'spring-check', 'react-check', 'fullstack-check']
     return ['feature-delivery', 'debug-regression', profile['skill'], kind + '-design']
 
 
 def folders(arch):
     return ['src', 'checks'] + ([f'src/{x}' for x in LAYERS] if arch == 'modular' else [])
+
+
+FULL_ROOTS = ('backend/src', 'frontend/src', 'frontend/checks')
+GENERATED = 'frontend/src/generated/api.ts'
+
+
+def starter_files():
+    root = P('profiles/fullstack/starter')
+    return {p.relative_to(root).with_suffix('').as_posix(): text(p)
+            for p in sorted(root.rglob('*.in'))}
 
 
 def init(a):
@@ -77,6 +92,8 @@ def init(a):
         targets[path] = text(P('profiles', a.stack, path))
     targets['specs/001/spec.md'] = text('templates/spec.md')
     targets['specs/001/files.txt'] = '# List exact src/ and checks/ paths, one per line.\n'
+    if a.stack == 'fullstack':
+        targets['specs/001/files.txt'] = '\n'.join([*starter_files(), GENERATED]) + '\n'
     targets['project.json'] = dump(config)
     for path in targets:
         require(not P(path).exists(), f'File already exists: {path}')
@@ -107,7 +124,7 @@ def paths_for(scope):
     require(names, f'List source and test paths in {path}')
     for name in names:
         target = P(name)
-        require(name.startswith(('src/', 'checks/')) and name == target.as_posix()
+        require(name.startswith(('src/', 'checks/', 'backend/src/', 'frontend/src/', 'frontend/checks/')) and name == target.as_posix()
                 and '..' not in target.parts and not re.search(r'[?*\[\]\\]', name)
                 and target.resolve() == P.cwd() / target, f'Invalid scope path: {name}')
     return set(names)
@@ -117,7 +134,7 @@ def check_scope(config, extra=None):
     allowed = set()
     for spec in ready(config):
         allowed.update(paths_for(spec))
-    actual = {p.as_posix() for root in ('src', 'checks') for p in P(root).rglob('*')
+    actual = {p.as_posix() for root in (*FULL_ROOTS, 'src', 'checks') for p in P(root).rglob('*')
               if (p.is_file() or p.is_symlink()) and p.name != '.gitkeep'
               and '__pycache__' not in p.parts}
     if extra:
@@ -193,6 +210,11 @@ def validate(specs):
     for path, data in p['config'].items():
         require(all(read(path).get(k) == v for k, v in json.loads(data).items()),
                 f'Profile configuration changed: {path}')
+    if c['stack'] == 'fullstack':
+        require(read('frontend/tsconfig.json')['compilerOptions'].get('strict') is True, 'Strict TypeScript required')
+        require('spring-boot-starter-jdbc' in text('backend/pom.xml'), 'Spring JDBC required')
+        require(read('contracts/openapi.json')['paths'], 'Empty API contract')
+        require(read('frontend/package.json')['scripts']['generate'] == read('profiles/fullstack/frontend/package.json')['scripts']['generate'], 'Client generation changed')
     if c['stack'] == 'react':
         package = read('package.json')
         expected = read('profiles/react/package.json')
@@ -245,6 +267,12 @@ def code_files():
 def check_places(profile):
     """No code may sit outside the checks."""
     for path in code_files():
+        if profile['kinds'] == ['fullstack'] and path.parts[0] in ('backend', 'frontend'):
+            java = path.parts[:4] in [('backend','src','main','java'), ('backend','src','test','java')]
+            web = path.parts[:2] in [('frontend','src'), ('frontend','checks')]
+            require((java and path.suffix == '.java') or (web and path.suffix in ('.ts','.tsx')),
+                    f'CODE-02 unsupported monorepo file: {path}')
+            continue
         require(len(path.parts) > 1, f'CODE-01 code at root: {path}')
         require(path.parts[0] in CODE_DIRS, f'CODE-01 code outside src: {path}')
         if path.parts[0] in ('src', 'checks'):
@@ -308,6 +336,16 @@ def verify(c, p):
     for cmd in p['commands']:
         require(shutil.which(cmd), f'Tool not found: {cmd}')
     check_places(p)
+    if c['stack'] == 'fullstack':
+        check_scope(c, GENERATED)
+        require(P('frontend/package-lock.json').is_file(), 'Run npm --prefix frontend install')
+        require(any(P('frontend/checks').rglob('*.test.ts*')), 'No UI tests')
+        require(any(P('backend/src/test/java').rglob('*.java')), 'No Java tests')
+        run('docker', 'compose', 'config', '-q')
+        run('mvn', '-B', '-ntp', '-f', 'backend/pom.xml', 'clean', 'verify')
+        for script in ('generate', 'typecheck', 'test', 'build'):
+            run('npm', '--prefix', 'frontend', 'run', script)
+        return
     if c['stack'] == 'spring':
         check_scope(c)
         require(any(P('src/test/java').rglob('*.java')), 'No Java tests')
@@ -366,7 +404,7 @@ def node_tests(tests):
 def ci():
     """Plan PR: documents. Code PR: approvals and code. Template: no project leftovers."""
     if not P('project.json').exists():
-        left = [x for x in ['src', 'checks', 'specs', 'approvals'] if P(x).exists()]
+        left = [x for x in ['src', 'checks', 'specs', 'approvals', 'frontend', 'backend'] if P(x).exists()]
         require(not left, f'project.json is missing but project files exist: {left}')
         for path in code_files():
             require(path.parts[0] in CODE_DIRS, f'CODE-01 project not initialized: {path}')
@@ -374,7 +412,7 @@ def ci():
     has_code = any(x.parts[0] in ('src', 'checks') or x.parts[0] not in CODE_DIRS
                    for x in code_files()) or any(
         f.is_file() and f.name != '.gitkeep' and '__pycache__' not in f.parts
-        for root in ('src', 'checks') for f in P(root).rglob('*'))
+        for root in (*FULL_ROOTS, 'src', 'checks') for f in P(root).rglob('*'))
     if not has_code:
         validate(spec_ids())
         return 'plan'
@@ -391,12 +429,12 @@ def main():
     sub = parser.add_subparsers(required=True, dest='action')
     i = sub.add_parser('init')
     i.add_argument('name')
-    i.add_argument('kind', choices=['api', 'cli', 'web'])
+    i.add_argument('kind', choices=['api', 'cli', 'web', 'fullstack'])
     i.add_argument('stack', choices=profiles())
     x = sub.add_parser('approve')
     x.add_argument('scope', help='base or a spec folder such as 001')
     x.add_argument('owner')
-    for name in ['plan', 'ready', 'verify', 'ci']:
+    for name in ['plan', 'ready', 'verify', 'ci', 'starter']:
         command = sub.add_parser(name)
         if name == 'ready':
             command.add_argument('--path')
@@ -412,6 +450,15 @@ def main():
         validate(spec_ids())
     else:
         c, p = validate(ready(read('project.json')))
+        if a.action == 'starter':
+            require(c['stack'] == 'fullstack', 'Starter requires the fullstack profile')
+            files = starter_files()
+            check_scope(c, GENERATED)
+            for path in files:
+                check_scope(c, path)
+                require(not P(path).exists(), f'File already exists: {path}')
+            for path, body in files.items():
+                write(path, body)
         if a.action == 'ready':
             check_scope(c, a.path)
         if a.action == 'verify':

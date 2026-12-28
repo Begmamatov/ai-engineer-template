@@ -26,7 +26,7 @@ def check_path(name):
         block('Only a human creates approvals, through engine.py approve.')
     if name.startswith(PROTECTED):
         block(f'{name} is an engineering standard. Propose the change to the owner.')
-    if name.startswith(('src/', 'checks/')):
+    if name.startswith(('src/', 'checks/', 'backend/src/', 'frontend/src/', 'frontend/checks/')):
         r = subprocess.run([sys.executable, 'tools/engine.py', 'ready'] + ([] if name.endswith('/') else ['--path', name]), cwd=ROOT,
                            capture_output=True, encoding='utf-8')
         if r.returncode:
@@ -48,7 +48,7 @@ def main():
             check_path(path.relative_to(ROOT).as_posix())
     command = re.sub(r'\d?>(&\d|\s*/dev/null)', '', command)  # redirecting output is not a project write
     if WRITES.search(command):
-        for name in re.findall(r'(?:approvals|src|checks|tools|\.claude|\.github|profiles|catalog|templates)/', command):
+        for name in re.findall(r'(?:approvals|backend/src|frontend/src|frontend/checks|src|checks|tools|\.claude|\.github|profiles|catalog|templates)/', command):
             # running engine.py is not a write
             if name == 'tools/' and not re.search(r'(>|\b(tee|cp|mv|rm|sed)\b)[^|;&]*tools/', command):
                 continue

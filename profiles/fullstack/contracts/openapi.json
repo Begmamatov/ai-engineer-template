@@ -1,0 +1,12 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title":"Starter API","version":"1.0.0"},
+  "paths": {
+    "/api/status": {
+      "get": {
+        "operationId":"getStatus",
+        "responses":{"200":{"description":"Database connectivity","content":{"application/json":{"schema":{"type":"object","required":["database"],"properties":{"database":{"type":"string"}}}}}}}
+      }
+    }
+  }
+}
