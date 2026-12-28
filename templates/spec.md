@@ -1,19 +1,19 @@
 # spec
 
-## Foydalanuvchi talabi
+## User need
 TODO
 
-## Qamrov va istisnolar
+## Scope and exclusions
 TODO
 
-## Qabul mezonlari
+## Acceptance criteria
 TODO
 
-## Xato holatlari
+## Failure scenarios
 TODO
 
-## Test buyrug‘i
+## Test command
 TODO
 
-## Amalga oshirish rejasi
+## Implementation plan
 TODO

@@ -1,6 +1,9 @@
-# Skill tanlash
-Manba catalog/. init tanlangan to‘rtta yo‘riqnomani .agents/skills va .claude/skills ichiga ko‘chiradi.
-- Funksiya uchun feature-delivery, bug uchun debug-regression.
-- API, CLI yoki web uchun tegishli api-design, cli-design yoki web-design.
-- Python uchun python-check, JavaScript uchun node-check.
-Faqat vazifaga mos skillni o‘qing. Yangilashda katalog va ikki nusxani birga o‘zgartiring.
+# Skill selection
+
+The source is catalog/. During initialization, the engine copies four skills to both .agents/skills and .claude/skills.
+
+- Use feature-delivery for features and debug-regression for bugs.
+- Choose api-design, cli-design or web-design for the project type.
+- Use python-check for Python or node-check for JavaScript.
+
+Read only the skills relevant to your task. When editing an installed skill, update its source and both copies together.

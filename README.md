@@ -1,58 +1,60 @@
 # AI Engineer Template · 0.1.0
 
-Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatlashtiring, so‘ng profilni tekshirib, kodga o‘ting.
+[O‘zbekcha README](https://github.com/Begmamatov/ai-engineer-template/blob/uz/README.md)
 
-## Boshlash
+Start each project with a decision record, a testable specification and a human review. The template selects skills and checks for your project type and language.
 
-Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 22+ kerak. Template testlari ikkala vositani ishlatadi. Tashqi paket talab qilinmaydi.
+## Start a project
 
-1. [Vision](docs/vision.md) ichida real foydalanuvchi, muammo, bitta asosiy oqim, MVP chegarasi va o‘lchovni yozing.
-2. [Stack ADR](docs/decisions/001-stack.md) uchun ikki variantni narx, xizmat ko‘rsatish, tajriba va kichik sinov natijasi bo‘yicha taqqoslang. Taxminni dalil deb yozmang.
-3. Quyidagi jadvaldan bitta mos profilni tanlang. Mos profil yo‘q bo‘lsa avval yangi profilni test bilan qo‘shing.
+Choose **Use this template** on GitHub. Run commands from the root of your new repository. Use Python 3.13 and Node.js 22 or later. The template tests use both runtimes. No third-party packages are required.
 
-| Tur | Stack belgisi | Arxitektura belgisi | Majburiy tekshiruv |
+1. Complete the [product vision](docs/vision.md). Name the user, problem, primary workflow, MVP boundaries and a measurable outcome.
+2. Compare two options in the [stack decision](docs/decisions/001-stack.md). Consider cost, maintenance, team experience and evidence from a small experiment. Label assumptions.
+3. Select one supported combination. If none fits, add and test a profile first.
+
+| Project | Stack marker | Architecture marker | Required checks |
 |---|---|---|---|
-| api | [python] yoki [javascript] | [modular] | Qatlam importlari, sintaksis, test |
-| cli | [python] yoki [javascript] | [simple] | Sintaksis va test |
-| web | [javascript] | [simple] | ESM sintaksisi va Node testi |
+| api | [python] or [javascript] | [modular] | Layer imports, syntax and tests |
+| cli | [python] or [javascript] | [simple] | Syntax and tests |
+| web | [javascript] | [simple] | ESM syntax and Node tests |
 
-Masalan, API uchun bir marta ishga tushiring.
+For example, initialize a Python API once with this command.
 
 ```sh
 python3 tools/engine.py init MyService api python
 ```
 
-4. [Arxitektura](docs/architecture.md), [arxitektura ADR](docs/decisions/002-architecture.md) va yaratilgan specs/001/spec.md ni to‘ldiring. Har ikkala ADR tanlovida jadvaldagi tegishli belgini qavs bilan yozing. Har bo‘limga kamida 15 belgi kerak. TODO qolmasin.
-5. Agent quyidagi buyruq bilan papkalar, qarorlar, profil sozlamalari va skill nusxalarini tekshiradi.
+4. Complete the [architecture](docs/architecture.md), [architecture decision](docs/decisions/002-architecture.md) and generated `specs/001/spec.md`. Include the corresponding bracketed marker in each decision. Write at least 15 characters per section and replace every TODO.
+5. Check the folders, decisions, profile settings and skill copies.
 
 ```sh
 python3 tools/engine.py plan
 ```
 
-6. Mas’ul inson qarorni ko‘rib chiqadi. Muqobil nega rad etildi? Oqimda xatoni qanday tiklaymiz? Qabul mezonini qanday inkor qilish mumkin? Javoblar yetarli bo‘lsa o‘z ismingizni kiriting.
+6. The project owner reviews the trade-offs, recovery plan and acceptance tests. Once satisfied, replace Owner with your name and run the following commands.
 
 ```sh
 python3 tools/engine.py approve Owner
 python3 tools/engine.py ready
 ```
 
-7. PASS ready dan so‘ng test va kod yozing. API uchun src/domain biznes qoidalari, src/application jarayonlar, src/adapters tashqi ulanishlar uchun. Domain yuqori qatlamlarni, application esa adapterni import qilmaydi. CLI va web uchun src yetarli. Python testlari checks/test_*.py, Node testlari checks/*.test.mjs ichida bo‘ladi. JS kodini .mjs formatida saqlang.
+7. After `PASS ready`, write tests and implement the feature. For an API, put business rules in `src/domain`, use cases in `src/application` and external integrations in `src/adapters`. Domain code must not import application or adapter code. Application code must not import adapters. CLI and web projects use `src` directly. Use `checks/test_*.py` for Python tests and `checks/*.test.mjs` for Node tests. Save JavaScript as `.mjs`.
 
 ```sh
 python3 tools/engine.py verify
 python3 -m unittest discover -s tests
 ```
 
-8. PR ichida mezon, natija, qolgan xavf va qaytarish yo‘lini yozing. approval.json ni commitga qo‘shing. CI loyiha yaratilgach verify ni talab qiladi. Faqat reja tayyor bo‘lsa verify hali o‘tmaydi.
+8. Commit `approval.json`. In the pull request, list acceptance criteria, evidence, remaining risks and rollback steps. CI runs `verify` after initialization. It will fail until the project contains source code and passing tests.
 
-## Agentga birinchi topshiriq
+## First prompt for your agent
 
-> AGENTS.md ni o‘qi. G‘oyam — … . Foydalanuvchi va MVP chegarasini aniqlab, ikki stackni solishtir. Qarorimdan keyin profilni yarat. Hujjatlar va birinchi specni tayyorla. plan natijasini ko‘rsat. Tasdiqni menga qoldir. Hozircha kod yozma.
+> Read AGENTS.md. My idea is … . Identify the user and MVP scope, then compare two stacks. After I choose, initialize the profile, prepare the documents and first spec, and show me the plan check results. Leave approval to me. Stop before implementation.
 
-## Chegaralar
+## Limits
 
-Tasdiq xeshi o‘zgarishni aniqlaydi. U imzo emas. Fayl yozishni to‘sish, shaxsni tekshirish va merge himoyasi uchun hostingda alohida review va required checks kerak. Validator matn mazmunini baholamaydi. Python AST va JS import andozasi oddiy bog‘liqliklarni tekshiradi. Dinamik importlar va barcha aliaslar qamralmaydi. Web profilida brauzer testi yo‘q.
+The approval hash detects changes. It cannot authenticate the reviewer or prevent file edits. Configure required reviews and checks on your Git host to protect merges. The validator checks document structure. A human must assess the content. Python AST checks and JavaScript import patterns cover common dependencies but can miss aliases and dynamic imports. The web profile has no browser test.
 
-## Standartni rivojlantirish
+## Extend the template
 
-[Reja](ROADMAP.md) da yangi ID oching. Avval buzilgan misol, keyin qoida, mos skill va tekshiruv qo‘shing. profiles/ tur va vositalarni, catalog/ skill manbasini, tools/engine.py tekshiruvlarni, templates/ hujjat sarlavhalarini saqlaydi. Yangi til uchun alohida tekshiruvchi va CI muhiti kerak. [Skill katalogi](SKILLS.md) va [agent tartibi](AGENTS.md) ni yangilang. Yangi loyiha vazifalarini ROADMAP.md da alohida P-prefiks bilan yuriting.
+Open a new ID in the [roadmap](ROADMAP.md). Start with a failing example, then add the rule, skill and check. Use `profiles/` for supported project types and tools, `catalog/` for skill sources, `tools/engine.py` for validators and `templates/` for required headings. New languages need a validator and a CI runtime. Update the [skill catalog](SKILLS.md) and [agent instructions](AGENTS.md). Use a separate P prefix for product tasks in ROADMAP.md.

@@ -1,13 +1,13 @@
 ---
 name: feature-delivery
-description: Yangi funksiya uchun ishlating.
+description: Use for feature delivery.
 ---
-# Yangi funksiya
-Kirish manbasi — joriy spec, loyiha profili va tegishli diff.
-Joriy vazifa bilan cheklaning. Rejalashda kod yozmang.
-Spec mezonlarini testlarga bog‘lang. Eng kichik ishlaydigan oqimni yarating.
+# Feature delivery
+Read the current spec, project profile and relevant diff.
+Stay within the current task. Do not write code during planning.
+Map each acceptance criterion to a test. Implement the smallest working flow.
 
-Misol — Bitta so‘rov muvaffaqiyatli, takroriy so‘rov dublikat yaratmaydi.
+Example — The first request succeeds. Retrying it creates no duplicate.
 
-Natijada mezon, dalil va tekshirilmagan qismlarni yozing.
-Koddan oldin python3 tools/engine.py ready, keyin python3 tools/engine.py verify.
+Report the criteria, evidence and any gaps in verification.
+Run python3 tools/engine.py ready before coding and python3 tools/engine.py verify afterward.

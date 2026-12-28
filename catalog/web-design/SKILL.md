@@ -1,13 +1,13 @@
 ---
 name: web-design
-description: Web interfeysi uchun ishlating.
+description: Use for web interfaces.
 ---
-# Web interfeysi
-Kirish manbasi — joriy spec, loyiha profili va tegishli diff.
-Joriy vazifa bilan cheklaning. Rejalashda kod yozmang.
-Asosiy oqimni mobil va desktopda tekshiring. Klaviatura, yuklanish va xato holatini sinang.
+# Web interfaces
+Read the current spec, project profile and relevant diff.
+Stay within the current task. Do not write code during planning.
+Check the primary flow on mobile and desktop. Test keyboard navigation, loading and error states.
 
-Misol — Forma saqlanadi, tarmoq uzilsa qiymatlar saqlanib qoladi.
+Example — The form saves successfully. If the connection drops, it preserves the entered values.
 
-Natijada mezon, dalil va tekshirilmagan qismlarni yozing.
-Koddan oldin python3 tools/engine.py ready, keyin python3 tools/engine.py verify.
+Report the criteria, evidence and any gaps in verification.
+Run python3 tools/engine.py ready before coding and python3 tools/engine.py verify afterward.
