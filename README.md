@@ -26,6 +26,7 @@ Ikkala sessiyada bir xil spec va hududni tanlang. Standart limit 12 000 UTF-8 ba
 - Git bazasi yuklangach `python3 tools/compat.py origin/main` buyrug‘ini bajaring. CI o‘chirilgan endpointlar, ayrim parametr va sxema o‘zgarishlari hamda eski SQL migratsiyalarini tekshiradi. Umumiy sxemaga qo‘shimcha kiritish ham tekshiruvni to‘xtatishi mumkin. OpenAPI holatlarining hammasi qamralmagan.
 - CI ichida uchta mahalliy Semgrep qoidasi ishlaydi. Trivy maxfiy ma’lumot va konfiguratsiyani tekshiradi. Merge nazorati uchun GitHub sozlamalarida scan va verify majburiy bo‘lishi kerak.
 - `python3 tools/evaluate.py evals/example.jsonl` buyrug‘i **sun’iy** ma’lumotda hisobot yaratadi. Haqiqiy natijalar uchun [tajriba tartibi](evals/README.md) bilan tanishing. Pullik so‘rov yuborilmaydi.
+- Yozib olingan natijalarni hisobotdan oldin `python3 tools/observations.py FAYL` bilan tekshiring. [Versiyalangan format](evals/README.md#observation-format) muvaffaqiyatsiz urinish, qayta urinish va timeout’larni saqlaydi. Noma’lum sarf yozuvda ham, hisobotda ham null bo‘ladi. Uning o‘rniga nol yozilmaydi.
 
 ## Sifat nazorati va skill tanlash
 
@@ -104,6 +105,7 @@ Ikkala sessiyada bir xil spec va hududni tanlang. Standart limit 12 000 UTF-8 ba
 - Git bazasi yuklangach `python3 tools/compat.py origin/main` buyrug‘ini bajaring. CI o‘chirilgan endpointlar, ayrim parametr va sxema o‘zgarishlari hamda eski SQL migratsiyalarini tekshiradi. Umumiy sxemaga qo‘shimcha kiritish ham tekshiruvni to‘xtatishi mumkin. OpenAPI holatlarining hammasi qamralmagan.
 - CI ichida uchta mahalliy Semgrep qoidasi ishlaydi. Trivy maxfiy ma’lumot va konfiguratsiyani tekshiradi. Merge nazorati uchun GitHub sozlamalarida scan va verify majburiy bo‘lishi kerak.
 - `python3 tools/evaluate.py evals/example.jsonl` buyrug‘i **sun’iy** ma’lumotda hisobot yaratadi. Haqiqiy natijalar uchun [tajriba tartibi](evals/README.md) bilan tanishing. Pullik so‘rov yuborilmaydi.
+- Yozib olingan natijalarni hisobotdan oldin `python3 tools/observations.py FAYL` bilan tekshiring. [Versiyalangan format](evals/README.md#observation-format) muvaffaqiyatsiz urinish, qayta urinish va timeout’larni saqlaydi. Noma’lum sarf yozuvda ham, hisobotda ham null bo‘ladi. Uning o‘rniga nol yozilmaydi.
 
 ## Sifat nazorati va skill tanlash
 
