@@ -1,4 +1,4 @@
-# AI Engineer Template · 0.7.0
+# AI Engineer Template · 0.7.1
 
 [O‘zbekcha README](https://github.com/Begmamatov/ai-engineer-template/blob/uz/README.md)
 
@@ -36,7 +36,7 @@ After initialization, run `python3 tools/engine.py skills plan`. For a monorepo 
 
 Spring and fullstack share Java layer checks. React, Next.js and fullstack run ESLint, Hooks checks and strict TypeScript. Fullstack validates OpenAPI before generating types. For the Python CI checks, install `python3 -m pip install -r tools/quality.txt` in a virtual environment and run `python3 tools/python_quality.py`. Python projects with requirements.txt also run pip-audit. To see each check pass and fail on a generated project, install gitleaks and run `python3 -m unittest discover -s tests -p smoke_python.py` in the same environment.
 
-These instructions target new projects. For an existing project, try the new template in a separate copy, compare the generated configs and skill copies, update the lockfile and review the resulting changes before renewing approvals. Do not reinitialize a live project.
+These instructions target new projects. For an existing project, try the new template in a separate copy, compare the generated configs and skill copies, update the lockfile and review the resulting changes before renewing approvals. Do not reinitialize a live project. Version 0.7.1 covers more files with base, so every existing project needs a new base approval.
 
 ## Spring Boot + React monorepo
 
@@ -79,7 +79,7 @@ Choose **Use this template** on GitHub. Run commands from the root of your new r
 
 | Project | Stack marker | Architecture marker | Required checks |
 |---|---|---|---|
-| api | [spring] | [modular] | Java 21, Spring Boot 4, JUnit, Maven clean verify |
+| api | [spring] | [modular] | Java 21, Spring Boot 4.2, JUnit, Maven clean verify |
 | web | [react] | [simple] | Strict TypeScript, Vitest, Vite build |
 | web | [next] | [simple] | ESLint, strict TypeScript, Next.js build, Playwright in Chrome |
 | api | [python] or [javascript] | [modular] | Layer imports, syntax and tests |
@@ -91,7 +91,7 @@ Choose **Use this template** on GitHub. Run commands from the root of your new r
 Use a separate template copy for each app. Choose **one** initialization command per copy.
 
 - Spring Boot API: `python3 tools/engine.py init MyApi api spring`. Use `src/main/java/example/App.java` and `src/test/java/example/AppTest.java` in files.txt. Put domain, application and adapters packages below your application package. Use Java imports on separate lines. Maven runs JUnit and builds the executable JAR in target/.
-- React web: `python3 tools/engine.py init MyWeb web react`. Run `npm install` and commit package-lock.json. List `src/main.tsx`, `src/components/App.tsx` and `checks/App.test.tsx` in files.txt. Mount to #root. Use `npm run dev` for local development.
+- React web: `python3 tools/engine.py init MyWeb web react`. Run `npm install` and commit package-lock.json. List `src/main.tsx`, `src/components/App.tsx` and `checks/App.test.tsx` in files.txt. Mount to #root. Use `npm run dev` for local development. Add an optional `vite.config.ts` at the root for aliases, plugins or a proxy. In the monorepo it goes in `frontend/`.
 - Next.js web: `python3 tools/engine.py init MySite web next`. Run `npm install` and commit package-lock.json. List `src/app/layout.tsx`, `src/app/page.tsx` and at least one browser test such as `checks/home.spec.ts` in files.txt. Write route folders such as `src/app/orders/[id]/page.tsx` as they are. `verify` builds the app and tests that build in your installed Chrome on port 3100. Set PORT to use another one. Next.js collects anonymous usage data unless you set NEXT_TELEMETRY_DISABLED=1.
 
 Choose [react] for a client-only app served as static files. Choose [next] when you need server rendering or server routes and can run Node in production.
@@ -128,7 +128,7 @@ python3 tools/engine.py approve 001 Owner
 python3 tools/engine.py ready
 ```
 
-`base` covers `docs/`, `project.json` the selected profile and generated framework configuration. Each spec has its own approval, so adding or editing a spec does not invalidate `base`.
+`base` covers `docs/`, `project.json`, the selected profile, framework configuration and dependencies: `package-lock.json`, `requirements*.txt`, `.npmrc`, `vite.config.ts` and Maven settings in `.mvn/`. Run `npm install` before you approve base. Adding or updating a dependency needs a new base approval. Each spec has its own approval, so adding or editing a spec does not invalidate `base`.
 
 7. After `PASS ready`, write tests and implement the feature. For a Python or JavaScript API, put business rules in `src/domain`, use cases in `src/application` and external integrations in `src/adapters`. Domain code must not import application or adapter code. Application code must not import adapters. CLI and web projects use `src` directly. Use `checks/test_*.py` for Python tests and `checks/*.test.mjs` for Node tests. Save JavaScript as `.mjs`. CI installs Python packages from `requirements.txt` and Node packages from `package-lock.json`.
 
@@ -151,6 +151,7 @@ The approved file lists are combined. Drafts may coexist with approved features.
 | ARCH-01 | A lower layer imports a higher one |
 | ARCH-02 | Dynamic import inside domain or application |
 | ARCH-03 | Domain imports a module outside the profile's `domain_allow` list |
+| JAVA-01 | Maven finished without running the architecture test or the project tests |
 | CODE-01 | Code outside `src`, `checks`, `tools` and `tests` |
 | CODE-02 | A file type in `src` that the profile does not check |
 

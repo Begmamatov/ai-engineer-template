@@ -4,5 +4,6 @@
   "commands": ["node"],
   "ext": "mjs",
   "config": {"package.json": "{\"private\":true,\"type\":\"module\"}\n"},
+  "optional": ["package.json", "package-lock.json", ".npmrc"],
   "domain_allow": []
 }

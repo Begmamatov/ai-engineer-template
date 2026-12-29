@@ -4,5 +4,6 @@
   "commands": ["python3"],
   "ext": "py",
   "config": {},
+  "optional": ["requirements*.txt"],
   "domain_allow": ["__future__", "abc", "collections", "dataclasses", "datetime", "decimal", "enum", "fractions", "functools", "itertools", "math", "operator", "re", "string", "typing", "uuid"]
 }

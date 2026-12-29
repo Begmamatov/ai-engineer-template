@@ -1,4 +1,4 @@
-# AI Engineer • v0.7.0
+# AI Engineer • v0.7.1
 
 [Release plan](#release-plan) · [Start here](#start-here) · [Work log](#work-log)
 
@@ -27,8 +27,10 @@
 | T23 | Done | T19 | Bounded context by spec, task and area, with decisions and approvals |
 | T24 | Done | T23 | Source-linked knowledge, handoff history and freshness checks |
 | T25 | Done | T24 | Document release plans through v1.2 and link both guides |
+| T40 | Done | T18, T20 | Spring Boot 4.2, approved dependencies and build settings, proof that Java tests ran, sample builds only in the template |
 
 ## Work log
+Claude • T40 • profiles, tools/engine.py, .github/workflows/ci.yml, tests, README.md • Spring Boot 4.0.1 replaced because its free support ends on 2026-12-31. A changed lockfile, requirements file, .npmrc, vite.config.ts or .mvn setting makes base stale. Maven settings that skip or filter tests are caught from the test reports. Projects no longer build the template samples in CI. 83 unit tests passed locally. Framework builds run in CI.
 Claude • T28 • tools/evaluate.py, tools/observations.py, tools/trials.py, tests, evals/README.md • First-pass rate, median duration, interventions, 95% intervals, results per task and an exact sign test. The conclusion stays insufficient below six tasks. Schema 2 adds interventions, schema 1 still works. Verified with synthetic records only. Missing for Done: T08 and an observed report.
 Claude • T27, T08 preparation • tools/harness_claude.py, evals/experiment.claude.json, evals/support, tools/trials.py, tests/test_harness_claude.py, tests/test_trials.py • Claude Code connected to the paired runner and tested with a stand-in CLI. Claude Code 2.1.358 without credentials was recorded as an error with unavailable usage. Cases now contain the spec and commands that skills refer to. No model was called.
 Claude • T06 • profiles/next.json, profiles/next, catalog/next-check, catalog/registry.json, tools/engine.py, tests/smoke_stacks.py, tests/test_engine.py, .gitignore, README.md, ROADMAP.md • A generated app passed lint, strict types, build and a Playwright test in Chrome. Bad lint, types, imports and UI behavior each stopped at the right step. The build leaves approved files unchanged. Vite, Spring and fullstack smoke tests, 66 unit tests, Semgrep, Trivy and the compatibility check passed locally. Passed in [CI](https://github.com/Begmamatov/ai-engineer-template/actions/runs/52476239640). npm reports that ESLint 9 is no longer supported. The React profiles use it too.
@@ -54,7 +56,7 @@ T10 • Codex • Translate root documents, templates, skills, validators and te
 
 ## Release plan
 
-**Current version: v0.7.0.** The template can prepare session briefs, route skills and calculate paired metrics from supplied records. It does not collect live agent usage, coordinate multiple agents or deploy applications. The sections below describe future work. Paths marked **New** are proposed locations, not existing files.
+**Current version: v0.7.1.** The template can prepare session briefs, route skills and calculate paired metrics from supplied records. It does not collect live agent usage, coordinate multiple agents or deploy applications. The sections below describe future work. Paths marked **New** are proposed locations, not existing files.
 
 | Version | Scope | Release evidence |
 |---|---|---|

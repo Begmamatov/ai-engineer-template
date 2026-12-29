@@ -8,6 +8,8 @@ from test_engine import Fullstack
 
 class LiveStack(Fullstack):
     def test_database_to_browser(self):
+        self.install = lambda: subprocess.run(
+            ['npm', '--prefix', 'frontend', 'install', '--no-audit', '--no-fund'], cwd=self.root, check=True)
         self.setup_stack()
         env = dict(DB_PASSWORD=secrets.token_hex(24), COMPOSE_PROJECT_NAME='smoke' + secrets.token_hex(5),
                    WEB_PORT='18081')
@@ -15,7 +17,6 @@ class LiveStack(Fullstack):
             subprocess.run(args, cwd=self.root, check=True, timeout=300)
 
         with mock.patch.dict(os.environ, env):
-            run('npm','--prefix','frontend','install','--no-audit','--no-fund')
             self.assertIn('ci code', self.call('ci'))
             run('npm','install','--no-save','--prefix','browser','playwright-core@1')
             try:
