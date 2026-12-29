@@ -1,8 +1,16 @@
-# AI Engineer Template · 0.6.0
+# AI Engineer Template · 0.6.1
 
 Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatlashtiring, so‘ng profilni tekshirib, kodga o‘ting.
 
 [English README](https://github.com/Begmamatov/ai-engineer-template/blob/main/README.md)
+
+## Muhandislik nazorati va skill tajribalari
+
+- Spring va fullstack loyihalarida Maven verify orqali Checkstyle, ArchUnit va yuqori ustuvorlikdagi SpotBugs tekshiruvlari ishlaydi. tools/java va tools/checkstyle.xml ni saqlang.
+- Fullstack Flyway ishlatadi. Avvalgi migratsiyani o‘zgartirmang. backend/src/main/resources/db/migration ichiga yangi raqamli SQL fayl qo‘shing. Namuna testi vaqtinchalik PostgreSQL bazasida migratsiya tarixini tekshiradi.
+- Git bazasi yuklangach `python3 tools/compat.py origin/main` buyrug‘ini bajaring. CI o‘chirilgan endpointlar, ayrim parametr va sxema o‘zgarishlari hamda eski SQL migratsiyalarini tekshiradi. Umumiy sxemaga qo‘shimcha kiritish ham tekshiruvni to‘xtatishi mumkin. OpenAPI holatlarining hammasi qamralmagan.
+- CI ichida uchta mahalliy Semgrep qoidasi ishlaydi. Trivy maxfiy ma’lumot va konfiguratsiyani tekshiradi. Merge nazorati uchun GitHub sozlamalarida scan va verify majburiy bo‘lishi kerak.
+- `python3 tools/evaluate.py evals/example.jsonl` buyrug‘i **sun’iy** ma’lumotda hisobot yaratadi. Haqiqiy natijalar uchun [tajriba tartibi](evals/README.md) bilan tanishing. Pullik so‘rov yuborilmaydi.
 
 ## Sifat nazorati va skill tanlash
 
@@ -59,7 +67,15 @@ Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 24 kerak. Templat
 | cli | [python] yoki [javascript] | [simple] | Sintaksis va test |
 | web | [javascript] | [simple] | ESM sintaksisi va Node testi |
 
-### Sifat nazorati va skill tanlash
+### Muhandislik nazorati va skill tajribalari
+
+- Spring va fullstack loyihalarida Maven verify orqali Checkstyle, ArchUnit va yuqori ustuvorlikdagi SpotBugs tekshiruvlari ishlaydi. tools/java va tools/checkstyle.xml ni saqlang.
+- Fullstack Flyway ishlatadi. Avvalgi migratsiyani o‘zgartirmang. backend/src/main/resources/db/migration ichiga yangi raqamli SQL fayl qo‘shing. Namuna testi vaqtinchalik PostgreSQL bazasida migratsiya tarixini tekshiradi.
+- Git bazasi yuklangach `python3 tools/compat.py origin/main` buyrug‘ini bajaring. CI o‘chirilgan endpointlar, ayrim parametr va sxema o‘zgarishlari hamda eski SQL migratsiyalarini tekshiradi. Umumiy sxemaga qo‘shimcha kiritish ham tekshiruvni to‘xtatishi mumkin. OpenAPI holatlarining hammasi qamralmagan.
+- CI ichida uchta mahalliy Semgrep qoidasi ishlaydi. Trivy maxfiy ma’lumot va konfiguratsiyani tekshiradi. Merge nazorati uchun GitHub sozlamalarida scan va verify majburiy bo‘lishi kerak.
+- `python3 tools/evaluate.py evals/example.jsonl` buyrug‘i **sun’iy** ma’lumotda hisobot yaratadi. Haqiqiy natijalar uchun [tajriba tartibi](evals/README.md) bilan tanishing. Pullik so‘rov yuborilmaydi.
+
+## Sifat nazorati va skill tanlash
 
 Loyihani yaratgach `python3 tools/engine.py skills plan` buyrug‘ini bajaring. Monorepo frontend qismida xatoni tuzatish uchun `python3 tools/engine.py skills bug --area frontend` ishlating. [Skill qo‘llanmasi](SKILLS.md) da to‘rtta vazifa turi, versiyalar va bog‘liqliklar ko‘rsatilgan. Natijadagi fayllarni tartib bilan o‘qing.
 

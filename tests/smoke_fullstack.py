@@ -22,6 +22,10 @@ class LiveStack(Fullstack):
                 run('docker','compose','up','-d')
                 run('curl','--retry','30','--retry-delay','2','--retry-all-errors','-fsS',
                     'http://127.0.0.1:18081/api/status')
+                sql = "SELECT count(*) FROM flyway_schema_history WHERE version='1' AND success"
+                count = subprocess.check_output(['docker','compose','exec','-T','db','psql','-U','app',
+                    '-d','app','-Atc',sql], cwd=self.root, text=True)
+                self.assertEqual(count.strip(), '1')
                 run('node','-e',"""const {chromium}=require('./browser/node_modules/playwright-core');
 (async()=>{
   const browser=await chromium.launch({channel:'chrome',headless:true});

@@ -6,6 +6,23 @@ on:
 permissions:
   contents: read
 jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Semgrep repository rules
+        run: |
+          python -m pip install -q semgrep
+          semgrep scan --config tools/semgrep.yml --metrics=off --error --strict .
+      - name: Trivy filesystem secrets and infrastructure
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" aquasec/trivy:0.69.3 fs --scanners secret,misconfig --severity HIGH,CRITICAL --exit-code 1 /repo
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -23,6 +40,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Check API and migration compatibility
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python tools/compat.py
       - name: Secret scan
         env:
           VERSION: 8.30.1

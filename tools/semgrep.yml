@@ -1,0 +1,16 @@
+rules:
+  - id: no-dynamic-eval
+    languages: [javascript, typescript, python]
+    severity: ERROR
+    message: Use a parser for data instead of evaluating strings.
+    pattern: eval(...)
+  - id: no-raw-html
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: Render plain text instead of injecting HTML.
+    pattern: <$TAG ... dangerouslySetInnerHTML={$VALUE} ... />
+  - id: no-java-concatenated-sql
+    languages: [java]
+    severity: ERROR
+    message: Use JDBC parameter binding.
+    pattern: $DB.executeQuery($A + $B)
