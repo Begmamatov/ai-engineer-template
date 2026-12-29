@@ -25,7 +25,7 @@ def combine(attempts):
 
 def evaluate(rows):
     require(rows, 'No observations')
-    pairs = {}
+    pairs: dict = {}
     seen = set()
     conditions = ('model', 'harness', 'skill', 'version', 'budget', 'dataset')
     match = ('task', 'revision', 'grader', 'trial', 'prompt_id')

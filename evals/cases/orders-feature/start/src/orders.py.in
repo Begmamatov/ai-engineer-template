@@ -1,0 +1,3 @@
+def summarize(orders):
+    """Each order has an amount in cents and a status."""
+    return {'count': len(orders), 'total': sum(order['amount'] for order in orders)}

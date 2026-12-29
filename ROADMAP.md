@@ -29,6 +29,7 @@
 | T25 | Done | T24 | Document release plans through v1.2 and link both guides |
 
 ## Work log
+Claude • T27 • tools/trials.py, tests/test_trials.py, evals/cases, evals/graders, evals/experiment.example.json, evals/README.md, tools/python_quality.py, README.md, ROADMAP.md • Pairs, alternating order, isolation, external graders, timeouts, retries, unmatched pairs and the spending limit are covered by 13 tests with scripted agents. Nine deliberate defects in the runner were all caught. No model was called. Missing for Done: one observed pair with the owner's harness, provider and budget.
 Claude • T07 • tests/smoke_python.py, tools/python_quality.py, .github/workflows/ci.yml, README.md, ROADMAP.md • Ruff, mypy, pip-audit and gitleaks each passed on a clean generated project and failed on a bad one. This exposed a defect: mypy stopped a plan-only Python PR because src/ was still empty. Fixed. 3 smoke tests and 50 unit tests passed locally. The new CI step has not run on GitHub yet.
 Claude • T26 • tools/observations.py, tools/evaluate.py, tools/python_quality.py, tests/test_observations.py, evals/README.md, README.md, ROADMAP.md • The timeout test failed first (evaluator: Invalid cost_usd), then passed. All 50 unit tests, Ruff, mypy and template CI passed locally. The report for evals/example.jsonl kept every earlier value. No observed runs yet.
 Codex • T25 • ROADMAP.md and both README variants • 39 unique IDs, acyclic dependencies and valid local links. All 42 unit tests passed. Template CI and the synthetic evaluator example passed.
@@ -62,7 +63,7 @@ T10 • Codex • Translate root documents, templates, skills, validators and te
 
 ### Start here
 
-**Next implementation task: T27.** Read [the experiment protocol](evals/README.md), [the observation format](tools/observations.py) and [its tests](tests/test_observations.py). Write a failing test with a scripted agent in a temporary Git repository. Start offline. Real runs require an agreed provider, budget and permission.
+**Next implementation task: T06.** Read [the React profile](profiles/react.json), [the engine](tools/engine.py) and [the build tests](tests/smoke_stacks.py). Write a failing smoke test for a generated project first. Then close T27 with one observed pair, following [the experiment protocol](evals/README.md#run-paired-trials). Real runs require an agreed provider, budget and permission.
 
 Use T IDs for template work and P IDs for application work. Keep status and ownership in this file. Choose a Planned task whose dependencies are Done. Prefer P0 (release blocker) over P1 (follow-up). Record the owner, touched paths and verification in the work log before editing. Mark a task Done only with evidence. For a blocked task, record the missing condition and the last verified result. Proposed tasks require an explicit decision to schedule them.
 
@@ -72,7 +73,7 @@ Use T IDs for template work and P IDs for application work. Keep status and owne
 |---|---|---|---|---|
 | T06 | Planned | P0 | T04 | Deliver a separate Next.js profile with strict types, lint, build and browser tests. The existing Vite profile stays available. |
 | T07 | Done | P0 | T04 | Verify Ruff, mypy, dependency and secret checks on a generated Python project with both passing and failing fixtures. |
-| T08 | Planned | P0 | T06, T07, T27 | Compare quality, time, tokens and cost on identical tasks with and without skills. Retain the original stack prerequisites and report incomplete observations. |
+| T08 | Planned | P0 | T06, T07, T27 | Compare quality, time, tokens and cost on identical tasks with and without skills. Retain the original stack prerequisites and report incomplete observations. First decide how cases handle the engine.py commands that catalog skills require. |
 | T09 | Planned | P0 | T05 | On a disposable repository, prove a missing review or failing required check prevents merge. Confirm a reviewed, passing change can merge. Do not change the owner's live branch rules during the drill. |
 
 ### v0.8
@@ -81,12 +82,12 @@ Use T IDs for template work and P IDs for application work. Keep status and owne
 
 **Goal.** Determine whether a particular skill improves a defined task family. Compare models in separate experiments. Do not claim a general winner from a single pair.
 
-**Design.** A provider adapter imports redacted run records. A normalizer checks identity and accounting units. An independent grader supplies pass or fail. The existing evaluator pairs observations and produces a report. Keep raw records in ignored `evals/local/`. Publish only reviewed aggregates. Records follow [the observation format](evals/README.md#observation-format). **New** `evals/cases/`, `evals/graders/`. Use Python, JSONL and Git worktrees.
+**Design.** A provider adapter imports redacted run records. A normalizer checks identity and accounting units. An independent grader supplies pass or fail. The existing evaluator pairs observations and produces a report. Keep raw records in ignored `evals/local/`. Publish only reviewed aggregates. Records follow [the observation format](evals/README.md#observation-format). [The runner](tools/trials.py) uses `evals/cases/` and `evals/graders/`. Use Python, JSONL and a separate Git repository for each attempt, because linked worktrees share branches and stashes.
 
 | ID | Status | Priority | Depends on | Acceptance criterion |
 |---|---|---|---|---|
 | T26 | Done | P0 | T22, T24 | Define a versioned observation format. Preserve run ID, task, revision, prompt ID, model, harness, skill version, trial, budget, grader, outcome, latency, token units, USD source and evidence. Reject duplicates, mixed fixtures and invalid units. |
-| T27 | Planned | P0 | T26 | Run paired trials in clean worktrees with identical inputs and tool permissions. Alternate order. Use external graders. Keep failed attempts, retries and timeouts. Reject unmatched pairs. Stop at the agreed spending limit. |
+| T27 | In review | P0 | T26 | Run paired trials in clean worktrees with identical inputs and tool permissions. Alternate order. Use external graders. Keep failed attempts, retries and timeouts. Reject unmatched pairs. Stop at the agreed spending limit. |
 | T28 | Planned | P0 | T08 | Report sample size, pass rate, first-pass rate, regressions, lift in percentage points, median duration, token use, cost per success and human interventions. Expose missing data and uncertainty. Suppress unsupported rankings. |
 
 **Tests and exit criteria.** Regression-test swapped arms, missing billing data, duplicate IDs, zero successes and a deliberately failing grader. Run the same frozen dataset twice and compare reports. Release only with a redacted observed report spanning a bug fix, a new feature and a refactor, plus reproduction instructions. Synthetic examples verify the tool only. Keep the current offline evaluator available if imports fail.

@@ -1,0 +1,47 @@
+"""Prices stay the same and every band is written once.
+
+Usage: python3 -I grader.py WORKTREE. The solution runs in a child process that never sees the expected values."""
+import ast
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+CHILD = """
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from src.shipping import domestic, international
+def call(function, args):
+    try:
+        return function(*args)
+    except ValueError:
+        return 'ValueError'
+print(json.dumps([[call(domestic, args), call(international, args)] for args in json.loads(sys.argv[2])]))
+"""
+CASES = [([grams], prices) for grams, prices in [
+    (0, ['ValueError', 'ValueError']),
+    (-1, ['ValueError', 'ValueError']),
+    (1, [499, 1499]),
+    (1000, [499, 1499]),
+    (1001, [899, 1899]),
+    (5000, [899, 1899]),
+    (5001, [1499, 2499]),
+]]
+
+
+def results():
+    try:
+        r = subprocess.run([sys.executable, '-I', '-c', CHILD, sys.argv[1], json.dumps([args for args, _ in CASES])],
+                           capture_output=True, encoding='utf-8', timeout=20)
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except (subprocess.TimeoutExpired, ValueError):
+        return None
+
+
+def written_once():
+    tree = ast.parse(Path(sys.argv[1], 'src/shipping.py').read_text(encoding='utf-8'))
+    numbers = [node.value for node in ast.walk(tree) if isinstance(node, ast.Constant)]
+    return all(numbers.count(value) == 1 for value in (5000, 499, 899, 1499))
+
+
+print(json.dumps({'passed': results() == [expected for _, expected in CASES] and written_once()}))
