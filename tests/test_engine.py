@@ -299,3 +299,38 @@ class Fullstack(Base):
         self.stop('SCOPE-01','ready')
         self.put('contracts/openapi.json','{}')
         self.stop('stale: base','ready')
+
+    def test_fullstack_boundaries(self):
+        self.setup_stack()
+        path = 'backend/src/main/java/example/domain/Bad.java'
+        manifest = self.root/'specs/001/files.txt'
+        self.put('specs/001/files.txt', manifest.read_text() + path + '\n')
+        self.approve('001')
+        for target, rule in [('example.adapters.Store', 'ARCH-01'),
+                             ('org.springframework.stereotype.Component', 'ARCH-03')]:
+            self.put(path, f'package example.domain; import {target};')
+            self.stop(rule)
+
+class Routing(Base):
+    def test_scope(self):
+        self.call('init','App','fullstack','fullstack')
+        def names(*args):
+            return [x['skill'] for x in json.loads(self.call('skills',*args))]
+        self.assertEqual(names('plan'), ['system-design'])
+        self.assertEqual(names('bug','--area','frontend'), ['debug-regression','web-design','react-check'])
+        self.assertEqual(names('review','--area','backend'), ['code-review','api-design','spring-check'])
+        self.assertEqual(names('feature')[-5:], ['api-design','spring-check','web-design','react-check','fullstack-check'])
+
+    def test_cycle(self):
+        self.call('init','App','web','react')
+        data = json.loads((self.root/'catalog/registry.json').read_text())
+        data['react-check']['requires']=['react-check']
+        self.put('catalog/registry.json',json.dumps(data))
+        self.stop('SKILL-04','plan')
+
+    def test_incompatible(self):
+        self.call('init','App','web','react')
+        data = json.loads((self.root/'catalog/registry.json').read_text())
+        data['react-check']['requires']=['spring-check']
+        self.put('catalog/registry.json',json.dumps(data))
+        self.stop('SKILL-03','plan')

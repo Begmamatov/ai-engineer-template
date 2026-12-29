@@ -6,7 +6,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "vite build",
-    "generate": "openapi-typescript ../contracts/openapi.json -o src/generated/api.ts"
+    "generate": "openapi-typescript ../contracts/openapi.json -o src/generated/api.ts",
+    "lint": "eslint src checks --max-warnings=0",
+    "contract": "node -e \"require('@apidevtools/swagger-parser').validate('../contracts/openapi.json').catch(e=>{console.error(e.message);process.exitCode=1})\""
   },
   "dependencies": {
     "react": "^19.2.0",
@@ -19,6 +21,10 @@
     "typescript": "~5.9.3",
     "vite": "^8.0.0",
     "vitest": "^4.1.0",
-    "openapi-typescript": "^7.9.0"
+    "openapi-typescript": "^7.9.0",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.50.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "@apidevtools/swagger-parser": "^12.1.0"
   }
 }

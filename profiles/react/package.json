@@ -5,14 +5,21 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "build": "vite build"
+    "build": "vite build",
+    "lint": "eslint src checks --max-warnings=0"
   },
-  "dependencies": {"react": "^19.2.0", "react-dom": "^19.2.0"},
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
   "devDependencies": {
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "typescript": "~5.9.3",
     "vite": "^8.0.0",
-    "vitest": "^4.1.0"
+    "vitest": "^4.1.0",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.50.0",
+    "eslint-plugin-react-hooks": "^7.0.0"
   }
 }

@@ -1,4 +1,4 @@
-"""AI Engineer 0.4.0. Run from the project root."""
+"""AI Engineer 0.6.0. Run from the project root."""
 import argparse
 import ast
 import hashlib
@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path as P
+from registry import registry, route
 
 LAYERS = ['domain', 'application', 'adapters']
 FORBIDDEN = {'domain': {'application', 'adapters'}, 'application': {'adapters'}, 'adapters': set()}
@@ -60,9 +61,9 @@ def architecture(kind):
 
 def skills(profile, kind):
     if kind == 'fullstack':
-        return ['feature-delivery', 'debug-regression', 'api-design', 'web-design',
+        return ['system-design', 'code-review', 'feature-delivery', 'debug-regression', 'api-design', 'web-design',
                 'spring-check', 'react-check', 'fullstack-check']
-    return ['feature-delivery', 'debug-regression', profile['skill'], kind + '-design']
+    return ['system-design', 'code-review', 'feature-delivery', 'debug-regression', profile['skill'], kind + '-design']
 
 
 def folders(arch):
@@ -89,7 +90,7 @@ def init(a):
                for s in skills(profile, a.kind) for root in ['.agents/skills', '.claude/skills']}
     targets.update(profile['config'])
     for path in profile.get('files', []):
-        targets[path] = text(P('profiles', a.stack, path))
+        targets[path] = text(P('profiles', a.stack, path + ('.in' if path.endswith('eslint.config.mjs') else '')))
     targets['specs/001/spec.md'] = text('templates/spec.md')
     targets['specs/001/files.txt'] = '# List exact src/ and checks/ paths, one per line.\n'
     if a.stack == 'fullstack':
@@ -210,6 +211,12 @@ def validate(specs):
     for path, data in p['config'].items():
         require(all(read(path).get(k) == v for k, v in json.loads(data).items()),
                 f'Profile configuration changed: {path}')
+    if c['stack'] in ('fullstack', 'react'):
+        root = P('frontend' if c['stack'] == 'fullstack' else '.')
+        baseline = P('profiles', c['stack']) / root
+        require(text(root/'eslint.config.mjs') == text(baseline/'eslint.config.mjs.in'), 'Lint configuration changed')
+        expected = read(baseline/'package.json')['scripts']
+        require(read(root/'package.json')['scripts'].items() >= expected.items(), 'Required scripts changed')
     if c['stack'] == 'fullstack':
         require(read('frontend/tsconfig.json')['compilerOptions'].get('strict') is True, 'Strict TypeScript required')
         require('spring-boot-starter-jdbc' in text('backend/pom.xml'), 'Spring JDBC required')
@@ -255,6 +262,21 @@ def approve(a):
 
 # --- Code rules ---
 
+def java_boundaries(root):
+    for path in root.rglob('*.java'):
+        source = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', text(path), flags=re.S)
+        imports = re.findall(r'(?:^|;)\s*import\s+(?:static\s+)?([\w.]+)', source, re.M)
+        package = re.search(r'\bpackage\s+([\w.]+)', source)
+        layers = set(path.relative_to(root).parts)
+        if package:
+            layers.update(package[1].split('.'))
+        for layer in layers.intersection({'domain', 'application'}):
+            for item in imports:
+                require(not FORBIDDEN[layer].intersection(item.split('.')), f'ARCH-01 {path}: {item}')
+                if layer == 'domain':
+                    require(not item.startswith('org.springframework.'), f'ARCH-03 {path}: {item}')
+
+
 def code_files():
     for root, dirs, names in os.walk('.'):
         dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
@@ -267,6 +289,8 @@ def code_files():
 def check_places(profile):
     """No code may sit outside the checks."""
     for path in code_files():
+        if path.as_posix() in profile.get('files', []) and path.name == 'eslint.config.mjs':
+            continue
         if profile['kinds'] == ['fullstack'] and path.parts[0] in ('backend', 'frontend'):
             java = path.parts[:4] in [('backend','src','main','java'), ('backend','src','test','java')]
             web = path.parts[:2] in [('frontend','src'), ('frontend','checks')]
@@ -338,25 +362,19 @@ def verify(c, p):
     check_places(p)
     if c['stack'] == 'fullstack':
         check_scope(c, GENERATED)
+        java_boundaries(P('backend/src/main/java'))
         require(P('frontend/package-lock.json').is_file(), 'Run npm --prefix frontend install')
         require(any(P('frontend/checks').rglob('*.test.ts*')), 'No UI tests')
         require(any(P('backend/src/test/java').rglob('*.java')), 'No Java tests')
         run('docker', 'compose', 'config', '-q')
         run('mvn', '-B', '-ntp', '-f', 'backend/pom.xml', 'clean', 'verify')
-        for script in ('generate', 'typecheck', 'test', 'build'):
+        for script in ('contract', 'generate', 'lint', 'typecheck', 'test', 'build'):
             run('npm', '--prefix', 'frontend', 'run', script)
         return
     if c['stack'] == 'spring':
         check_scope(c)
         require(any(P('src/test/java').rglob('*.java')), 'No Java tests')
-        for path in P('src/main/java').rglob('*.java'):
-            imports = re.findall(r'^\s*import\s+(?:static\s+)?([\w.]+)', text(path), re.M)
-            for layer in ('domain', 'application'):
-                if layer in path.parts:
-                    for item in imports:
-                        require(not FORBIDDEN[layer].intersection(item.split('.')), f'ARCH-01 {path}: {item}')
-                        if layer == 'domain':
-                            require(not item.startswith('org.springframework.'), f'ARCH-03 {path}: {item}')
+        java_boundaries(P('src/main/java'))
         run('mvn', '-B', '-ntp', 'clean', 'verify')
         return
     if c['stack'] == 'react':
@@ -364,7 +382,7 @@ def verify(c, p):
         require(P('package-lock.json').is_file(), 'Run npm install and commit package-lock.json')
         require(P('src/main.tsx').is_file(), 'Missing src/main.tsx')
         require(any(P('checks').rglob('*.test.ts*')), 'No TypeScript tests')
-        for script in ('typecheck', 'test', 'build'):
+        for script in ('lint', 'typecheck', 'test', 'build'):
             run('npm', 'run', script)
         return
     python = p['ext'] == 'py'
@@ -409,10 +427,12 @@ def ci():
         for path in code_files():
             require(path.parts[0] in CODE_DIRS, f'CODE-01 project not initialized: {path}')
         return 'template'
+    config_files = profiles()[read('project.json')['stack']].get('files', [])
     has_code = any(x.parts[0] in ('src', 'checks') or x.parts[0] not in CODE_DIRS
-                   for x in code_files()) or any(
+                   for x in code_files() if x.as_posix() not in config_files) or any(
         f.is_file() and f.name != '.gitkeep' and '__pycache__' not in f.parts
         for root in (*FULL_ROOTS, 'src', 'checks') for f in P(root).rglob('*'))
+    require(not any(len(x.parts) == 1 and x.as_posix() not in config_files for x in code_files()), 'CODE-01 root source')
     if not has_code:
         validate(spec_ids())
         return 'plan'
@@ -438,7 +458,16 @@ def main():
         command = sub.add_parser(name)
         if name == 'ready':
             command.add_argument('--path')
+    r = sub.add_parser('skills')
+    r.add_argument('task', choices=['plan', 'feature', 'bug', 'review'])
+    r.add_argument('--area', choices=['backend', 'frontend', 'all'], default='all')
     a = parser.parse_args()
+    if a.action in ('init', 'plan', 'ci', 'verify', 'ready', 'approve', 'starter'):
+        registry()
+    if a.action == 'skills':
+        c = read('project.json')
+        print(dump(route(c, a.task, a.area, skills(profiles()[c['stack']], c['kind']))))
+        return
     note = ''
     if a.action == 'init':
         return init(a)

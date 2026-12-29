@@ -1,0 +1,115 @@
+{
+  "api-design": {
+    "version": "1.0.0",
+    "profiles": [
+      "python",
+      "javascript",
+      "spring",
+      "fullstack"
+    ],
+    "requires": []
+  },
+  "cli-design": {
+    "version": "1.0.0",
+    "profiles": [
+      "javascript",
+      "python"
+    ],
+    "requires": []
+  },
+  "code-review": {
+    "version": "1.0.0",
+    "profiles": [
+      "fullstack",
+      "javascript",
+      "python",
+      "react",
+      "spring"
+    ],
+    "requires": []
+  },
+  "debug-regression": {
+    "version": "1.0.0",
+    "profiles": [
+      "fullstack",
+      "javascript",
+      "python",
+      "react",
+      "spring"
+    ],
+    "requires": []
+  },
+  "feature-delivery": {
+    "version": "1.0.0",
+    "profiles": [
+      "fullstack",
+      "javascript",
+      "python",
+      "react",
+      "spring"
+    ],
+    "requires": []
+  },
+  "fullstack-check": {
+    "version": "1.0.0",
+    "profiles": [
+      "fullstack"
+    ],
+    "requires": [
+      "api-design",
+      "spring-check",
+      "web-design",
+      "react-check"
+    ]
+  },
+  "node-check": {
+    "version": "1.0.0",
+    "profiles": [
+      "javascript"
+    ],
+    "requires": []
+  },
+  "python-check": {
+    "version": "1.0.0",
+    "profiles": [
+      "python"
+    ],
+    "requires": []
+  },
+  "react-check": {
+    "version": "1.0.0",
+    "profiles": [
+      "react",
+      "fullstack"
+    ],
+    "requires": []
+  },
+  "spring-check": {
+    "version": "1.0.0",
+    "profiles": [
+      "spring",
+      "fullstack"
+    ],
+    "requires": []
+  },
+  "system-design": {
+    "version": "1.0.0",
+    "profiles": [
+      "fullstack",
+      "javascript",
+      "python",
+      "react",
+      "spring"
+    ],
+    "requires": []
+  },
+  "web-design": {
+    "version": "1.0.0",
+    "profiles": [
+      "react",
+      "javascript",
+      "fullstack"
+    ],
+    "requires": []
+  }
+}
