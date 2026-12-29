@@ -32,7 +32,7 @@ Use the same spec and area in both sessions. The default budget is 12,000 UTF-8 
 
 After initialization, run `python3 tools/engine.py skills plan`. For a monorepo frontend bug use `python3 tools/engine.py skills bug --area frontend`. The [skill guide](SKILLS.md) explains the four tasks, versions and dependency checks.
 
-Spring and fullstack share Java layer checks. React and fullstack run ESLint, Hooks checks and strict TypeScript. Fullstack validates OpenAPI before generating types. For the Python CI checks, install `python3 -m pip install -r tools/quality.txt` in a virtual environment and run `python3 tools/python_quality.py`. Python projects with requirements.txt also run pip-audit.
+Spring and fullstack share Java layer checks. React and fullstack run ESLint, Hooks checks and strict TypeScript. Fullstack validates OpenAPI before generating types. For the Python CI checks, install `python3 -m pip install -r tools/quality.txt` in a virtual environment and run `python3 tools/python_quality.py`. Python projects with requirements.txt also run pip-audit. To see each check pass and fail on a generated project, install gitleaks and run `python3 -m unittest discover -s tests -p smoke_python.py` in the same environment.
 
 These instructions target new projects. For an existing project, try the new template in a separate copy, compare the generated configs and skill copies, update the lockfile and review the resulting changes before renewing approvals. Do not reinitialize a live project.
 

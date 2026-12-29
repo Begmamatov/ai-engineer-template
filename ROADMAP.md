@@ -29,6 +29,7 @@
 | T25 | Done | T24 | Document release plans through v1.2 and link both guides |
 
 ## Work log
+Claude • T07 • tests/smoke_python.py, tools/python_quality.py, .github/workflows/ci.yml, README.md, ROADMAP.md • Ruff, mypy, pip-audit and gitleaks each passed on a clean generated project and failed on a bad one. This exposed a defect: mypy stopped a plan-only Python PR because src/ was still empty. Fixed. 3 smoke tests and 50 unit tests passed locally. The new CI step has not run on GitHub yet.
 Claude • T26 • tools/observations.py, tools/evaluate.py, tools/python_quality.py, tests/test_observations.py, evals/README.md, README.md, ROADMAP.md • The timeout test failed first (evaluator: Invalid cost_usd), then passed. All 50 unit tests, Ruff, mypy and template CI passed locally. The report for evals/example.jsonl kept every earlier value. No observed runs yet.
 Codex • T25 • ROADMAP.md and both README variants • 39 unique IDs, acyclic dependencies and valid local links. All 42 unit tests passed. Template CI and the synthetic evaluator example passed.
 Codex • T23–T24 • tools, tests, agent instructions, knowledge and guides • 42 local tests passed, including 9 session, isolation and freshness checks
@@ -70,7 +71,7 @@ Use T IDs for template work and P IDs for application work. Keep status and owne
 | ID | Status | Priority | Depends on | Acceptance criterion |
 |---|---|---|---|---|
 | T06 | Planned | P0 | T04 | Deliver a separate Next.js profile with strict types, lint, build and browser tests. The existing Vite profile stays available. |
-| T07 | In review | P0 | T04 | Verify Ruff, mypy, dependency and secret checks on a generated Python project with both passing and failing fixtures. |
+| T07 | Done | P0 | T04 | Verify Ruff, mypy, dependency and secret checks on a generated Python project with both passing and failing fixtures. |
 | T08 | Planned | P0 | T06, T07, T27 | Compare quality, time, tokens and cost on identical tasks with and without skills. Retain the original stack prerequisites and report incomplete observations. |
 | T09 | Planned | P0 | T05 | On a disposable repository, prove a missing review or failing required check prevents merge. Confirm a reviewed, passing change can merge. Do not change the owner's live branch rules during the drill. |
 
