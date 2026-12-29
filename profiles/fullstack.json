@@ -24,6 +24,7 @@
     "frontend/index.html",
     "frontend/package.json",
     "frontend/tsconfig.json",
-    "nginx.conf"
+    "nginx.conf",
+    "frontend/eslint.config.mjs"
   ]
 }

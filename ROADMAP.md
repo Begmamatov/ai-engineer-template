@@ -1,4 +1,4 @@
-# AI Engineer • v0.4.0
+# AI Engineer • v0.6.0
 | ID | Status | Depends on | Acceptance criterion |
 |---|---|---|---|
 | T01 | Done | — | Record evidence for product, stack and architecture decisions |
@@ -14,8 +14,11 @@
 | T15 | Done | T11, T14 | Enforce approved file lists in local checks and CI |
 | T16 | Done | T15 | Spring Boot API and React TypeScript web profiles pass clean build tests |
 | T17 | Done | T16 | Fullstack profile, generated client and PostgreSQL integration smoke test |
+| T18 | Done | T17 | Apply Java boundaries to both stacks, lint React, check Python and contracts |
+| T19 | Done | T18 | Validate versioned skills, resolve dependencies and route by task |
 
 ## Work log
+Codex • T18–T19 • engine, profiles, skills, tests, CI, guides • regression tests and live framework builds
 Codex • T17 • profiles, engine, guard, skills, tests, workflow and guides • template suite and Docker smoke.
 Codex • T16 • profiles, catalog, engine, tests, CI and guides • run template and stack tests.
 React build • Use Node 24 with npm 11 after npm 10.9.9 failed while resolving the dependency tree.
@@ -32,6 +35,6 @@ T10 • Codex • Translate root documents, templates, skills, validators and te
 | ID | Status | Depends on | Acceptance criterion |
 |---|---|---|---|
 | T06 | Planned | T04 | Strict type checking, lint, build and browser tests for TypeScript and Next.js |
-| T07 | Planned | T04 | Ruff, mypy, dependency and secret checks for Python |
+| T07 | In review | T04 | Ruff, mypy, dependency and secret checks for Python |
 | T08 | Planned | T06, T07 | Compare quality, time, tokens and cost on identical tasks with and without skills |
 | T09 | Planned | T05 | Test a protected merge with required review and CI |

@@ -1,13 +1,21 @@
 # Skill selection
 
-The source is catalog/. During initialization, the engine copies four skills to both .agents/skills and .claude/skills.
+After initialization, use `python3 tools/engine.py skills TASK`. Choose plan, feature, bug or review. For a monorepo add `--area frontend` or `--area backend` to narrow the scope. Omit the flag for cross-stack work.
 
-- Use feature-delivery for features and debug-regression for bugs.
-- Choose api-design, cli-design or web-design for the project type.
-- Use python-check for Python or node-check for JavaScript.
+Read the returned SKILL.md files in order. Example for a frontend defect:
 
-Read only the skills relevant to your task. When editing an installed skill, update its source and both copies together.
+```sh
+python3 tools/engine.py skills bug --area frontend
+```
 
-- For Java Spring Boot APIs use spring-check and api-design.
-- For React TypeScript apps use react-check and web-design.
-- Fullstack: use fullstack-check with spring-check, react-check, api-design and web-design.
+Expected order: debug-regression, web-design, react-check. Planning loads only system-design. Review begins with code-review. The CLI recommends skills and does not launch a model.
+
+[Registry](catalog/registry.json) entries declare a version, compatible profiles and required skills. Keep one directory per skill. Increment the version on behavior changes. Keep catalog sources and both installed copies identical. Test the selection with `python3 -m unittest discover -s tests -k Routing`.
+
+| Diagnostic | Action |
+|---|---|
+| SKILL-01 | Match every catalog folder to a registry entry |
+| SKILL-02 | Check the name, description, version and verification command |
+| SKILL-03 | Resolve missing or incompatible dependencies |
+| SKILL-04 | Remove dependency cycles |
+| SKILL-05 | Select a supported skill for the profile |

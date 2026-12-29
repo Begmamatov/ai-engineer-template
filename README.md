@@ -1,8 +1,16 @@
-# AI Engineer Template · 0.4.0
+# AI Engineer Template · 0.6.0
 
 Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatlashtiring, so‘ng profilni tekshirib, kodga o‘ting.
 
 [English README](https://github.com/Begmamatov/ai-engineer-template/blob/main/README.md)
+
+## Sifat nazorati va skill tanlash
+
+Loyihani yaratgach `python3 tools/engine.py skills plan` buyrug‘ini bajaring. Monorepo frontend qismida xatoni tuzatish uchun `python3 tools/engine.py skills bug --area frontend` ishlating. [Skill qo‘llanmasi](SKILLS.md) da to‘rtta vazifa turi, versiyalar va bog‘liqliklar ko‘rsatilgan. Natijadagi fayllarni tartib bilan o‘qing.
+
+Spring va fullstack profillari Java qatlamlarini bir xil tekshiradi. React va fullstack uchun ESLint, Hooks va TypeScript strict ishlaydi. Fullstack profilida tiplar yaratilishidan oldin OpenAPI tekshiriladi. Python CI tekshiruvlari uchun virtual muhitda `python3 -m pip install -r tools/quality.txt` va `python3 tools/python_quality.py` buyruqlarini bajaring. Python loyihasida requirements.txt bo‘lsa, pip-audit ham ishlaydi.
+
+Mavjud loyihani qayta boshlamang. Avval alohida nusxada yangi konfiguratsiya va skill fayllarini solishtiring. Lockfile ni yangilang va tasdiqlarni yangilashdan oldin o‘zgarishlarni tekshiring.
 
 ## Spring Boot va React bitta repoda
 
@@ -51,7 +59,15 @@ Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 24 kerak. Templat
 | cli | [python] yoki [javascript] | [simple] | Sintaksis va test |
 | web | [javascript] | [simple] | ESM sintaksisi va Node testi |
 
-### Spring Boot va React
+### Sifat nazorati va skill tanlash
+
+Loyihani yaratgach `python3 tools/engine.py skills plan` buyrug‘ini bajaring. Monorepo frontend qismida xatoni tuzatish uchun `python3 tools/engine.py skills bug --area frontend` ishlating. [Skill qo‘llanmasi](SKILLS.md) da to‘rtta vazifa turi, versiyalar va bog‘liqliklar ko‘rsatilgan. Natijadagi fayllarni tartib bilan o‘qing.
+
+Spring va fullstack profillari Java qatlamlarini bir xil tekshiradi. React va fullstack uchun ESLint, Hooks va TypeScript strict ishlaydi. Fullstack profilida tiplar yaratilishidan oldin OpenAPI tekshiriladi. Python CI tekshiruvlari uchun virtual muhitda `python3 -m pip install -r tools/quality.txt` va `python3 tools/python_quality.py` buyruqlarini bajaring. Python loyihasida requirements.txt bo‘lsa, pip-audit ham ishlaydi.
+
+Mavjud loyihani qayta boshlamang. Avval alohida nusxada yangi konfiguratsiya va skill fayllarini solishtiring. Lockfile ni yangilang va tasdiqlarni yangilashdan oldin o‘zgarishlarni tekshiring.
+
+## Spring Boot va React
 
 Har bir ilova uchun alohida template nusxasini yarating. Bitta nusxada faqat bitta init buyrug‘ini bajaring.
 
