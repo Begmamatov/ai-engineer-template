@@ -1,8 +1,21 @@
-# AI Engineer Template · 0.6.1
+# AI Engineer Template · 0.7.0
 
 [O‘zbekcha README](https://github.com/Begmamatov/ai-engineer-template/blob/uz/README.md)
 
 Start each project with a decision record, a testable specification and a human review. The template selects skills and checks for your project type and language.
+
+## Resume work in another agent
+
+After initialization, run `python3 tools/engine.py context 001 plan`. For a monorepo frontend fix use `python3 tools/engine.py context 001 bug --area frontend --budget 8000`. This prepares a brief with approval status, selected skills, relevant documents and the last matching handoff.
+
+Before switching tools, record the work and the next step:
+
+```sh
+python3 tools/engine.py handoff 001 --done "Reviewed the API" --next "Add error tests" --evidence "Tests pending"
+python3 tools/engine.py context 001 review
+```
+
+Use the same spec and area in both sessions. The default budget is 12,000 UTF-8 bytes. The brief does not grant approval. See [project knowledge](knowledge/README.md) for notes, conflicts, freshness checks and privacy limits.
 
 ## Engineering checks and skill experiments
 

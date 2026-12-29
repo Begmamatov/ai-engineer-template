@@ -1,4 +1,4 @@
-"""AI Engineer 0.6.1. Run from the project root."""
+"""AI Engineer 0.7.0. Run from the project root."""
 import argparse
 import ast
 import hashlib
@@ -13,6 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path as P
 from registry import registry, route
+import context as brief
 
 LAYERS = ['domain', 'application', 'adapters']
 FORBIDDEN = {'domain': {'application', 'adapters'}, 'application': {'adapters'}, 'adapters': set()}
@@ -461,7 +462,21 @@ def main():
     r = sub.add_parser('skills')
     r.add_argument('task', choices=['plan', 'feature', 'bug', 'review'])
     r.add_argument('--area', choices=['backend', 'frontend', 'all'], default='all')
+    brief.register(sub)
     a = parser.parse_args()
+    if a.action == 'revise':
+        return brief.revise(a)
+    if a.action == 'remember':
+        return brief.remember(a)
+    if a.action == 'knowledge':
+        return brief.audit()
+    if a.action == 'ci':
+        brief.audit()
+    if a.action in ('context', 'handoff'):
+        c = read('project.json')
+        selected = route(c, getattr(a, 'task', 'plan'), a.area, skills(profiles()[c['stack']], c['kind']))
+        return brief.session(a, c, selected, scope_files('base', c),
+                             lambda key: approval(key, c), profiles())
     if a.action in ('init', 'plan', 'ci', 'verify', 'ready', 'approve', 'starter'):
         registry()
     if a.action == 'skills':
