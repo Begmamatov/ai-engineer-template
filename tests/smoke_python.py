@@ -31,6 +31,8 @@ class PythonChecks(Base):
         self.project()
         for path, body in GOOD.items():
             self.put(path, body)
+        self.stop('stale: base', 'ci')  # a new dependency needs the owner
+        self.approve('base')
         self.assertIn('ci code', self.call('ci'))
         self.assertIn('No known vulnerabilities', self.quality())
         for path, body, reason in [
