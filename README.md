@@ -32,7 +32,7 @@ Ikkala sessiyada bir xil spec va hududni tanlang. Standart limit 12 000 UTF-8 ba
 
 Loyihani yaratgach `python3 tools/engine.py skills plan` buyrug‘ini bajaring. Monorepo frontend qismida xatoni tuzatish uchun `python3 tools/engine.py skills bug --area frontend` ishlating. [Skill qo‘llanmasi](SKILLS.md) da to‘rtta vazifa turi, versiyalar va bog‘liqliklar ko‘rsatilgan. Natijadagi fayllarni tartib bilan o‘qing.
 
-Spring va fullstack profillari Java qatlamlarini bir xil tekshiradi. React va fullstack uchun ESLint, Hooks va TypeScript strict ishlaydi. Fullstack profilida tiplar yaratilishidan oldin OpenAPI tekshiriladi. Python CI tekshiruvlari uchun virtual muhitda `python3 -m pip install -r tools/quality.txt` va `python3 tools/python_quality.py` buyruqlarini bajaring. Python loyihasida requirements.txt bo‘lsa, pip-audit ham ishlaydi.
+Spring va fullstack profillari Java qatlamlarini bir xil tekshiradi. React va fullstack uchun ESLint, Hooks va TypeScript strict ishlaydi. Fullstack profilida tiplar yaratilishidan oldin OpenAPI tekshiriladi. Python CI tekshiruvlari uchun virtual muhitda `python3 -m pip install -r tools/quality.txt` va `python3 tools/python_quality.py` buyruqlarini bajaring. Python loyihasida requirements.txt bo‘lsa, pip-audit ham ishlaydi. Har bir tekshiruv yaxshi loyihada o‘tib, xato loyihada to‘xtashini ko‘rish uchun gitleaks o‘rnating va shu muhitda `python3 -m unittest discover -s tests -p smoke_python.py` buyrug‘ini bajaring.
 
 Mavjud loyihani qayta boshlamang. Avval alohida nusxada yangi konfiguratsiya va skill fayllarini solishtiring. Lockfile ni yangilang va tasdiqlarni yangilashdan oldin o‘zgarishlarni tekshiring.
 
@@ -111,7 +111,7 @@ Ikkala sessiyada bir xil spec va hududni tanlang. Standart limit 12 000 UTF-8 ba
 
 Loyihani yaratgach `python3 tools/engine.py skills plan` buyrug‘ini bajaring. Monorepo frontend qismida xatoni tuzatish uchun `python3 tools/engine.py skills bug --area frontend` ishlating. [Skill qo‘llanmasi](SKILLS.md) da to‘rtta vazifa turi, versiyalar va bog‘liqliklar ko‘rsatilgan. Natijadagi fayllarni tartib bilan o‘qing.
 
-Spring va fullstack profillari Java qatlamlarini bir xil tekshiradi. React va fullstack uchun ESLint, Hooks va TypeScript strict ishlaydi. Fullstack profilida tiplar yaratilishidan oldin OpenAPI tekshiriladi. Python CI tekshiruvlari uchun virtual muhitda `python3 -m pip install -r tools/quality.txt` va `python3 tools/python_quality.py` buyruqlarini bajaring. Python loyihasida requirements.txt bo‘lsa, pip-audit ham ishlaydi.
+Spring va fullstack profillari Java qatlamlarini bir xil tekshiradi. React va fullstack uchun ESLint, Hooks va TypeScript strict ishlaydi. Fullstack profilida tiplar yaratilishidan oldin OpenAPI tekshiriladi. Python CI tekshiruvlari uchun virtual muhitda `python3 -m pip install -r tools/quality.txt` va `python3 tools/python_quality.py` buyruqlarini bajaring. Python loyihasida requirements.txt bo‘lsa, pip-audit ham ishlaydi. Har bir tekshiruv yaxshi loyihada o‘tib, xato loyihada to‘xtashini ko‘rish uchun gitleaks o‘rnating va shu muhitda `python3 -m unittest discover -s tests -p smoke_python.py` buyrug‘ini bajaring.
 
 Mavjud loyihani qayta boshlamang. Avval alohida nusxada yangi konfiguratsiya va skill fayllarini solishtiring. Lockfile ni yangilang va tasdiqlarni yangilashdan oldin o‘zgarishlarni tekshiring.
 

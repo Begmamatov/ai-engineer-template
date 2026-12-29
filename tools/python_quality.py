@@ -13,7 +13,8 @@ config = Path('project.json')
 project = config.exists() and json.loads(config.read_text())['stack'] == 'python'
 targets = ['tools/registry.py', 'tools/python_quality.py', 'tools/observations.py']
 if project:
-    targets += ['src', 'checks']
+    # mypy fails on a folder without Python files, which is normal before the plan is approved.
+    targets += [folder for folder in ('src', 'checks') if any(Path(folder).rglob('*.py'))]
 run('ruff', 'check', '--select', 'E9,F,B', *targets)
 run('mypy', '--check-untyped-defs', '--explicit-package-bases', *targets)
 if project and Path('requirements.txt').exists():
