@@ -4,6 +4,8 @@ Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatl
 
 [English README](https://github.com/Begmamatov/ai-engineer-template/blob/main/README.md)
 
+[Versiyalar rejasi](ROADMAP.md#release-plan) · [Birinchi vazifa](ROADMAP.md#start-here) · [v0.8](ROADMAP.md#v08) · [v0.9](ROADMAP.md#v09) · [v1.0](ROADMAP.md#v10) · [Takliflar](ROADMAP.md#v11)
+
 ## Ishni boshqa agentda davom ettirish
 
 Loyiha yaratilgach `python3 tools/engine.py context 001 plan` buyrug‘ini bajaring. Monorepo frontend qismidagi xato uchun `python3 tools/engine.py context 001 bug --area frontend --budget 8000` ishlating. Natijada tasdiqlar, kerakli skill’lar, hujjatlar va oxirgi tegishli sessiya yozuvi chiqadi.
@@ -80,7 +82,9 @@ Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 24 kerak. Templat
 | cli | [python] yoki [javascript] | [simple] | Sintaksis va test |
 | web | [javascript] | [simple] | ESM sintaksisi va Node testi |
 
-### Ishni boshqa agentda davom ettirish
+#[Versiyalar rejasi](ROADMAP.md#release-plan) · [Birinchi vazifa](ROADMAP.md#start-here) · [v0.8](ROADMAP.md#v08) · [v0.9](ROADMAP.md#v09) · [v1.0](ROADMAP.md#v10) · [Takliflar](ROADMAP.md#v11)
+
+## Ishni boshqa agentda davom ettirish
 
 Loyiha yaratilgach `python3 tools/engine.py context 001 plan` buyrug‘ini bajaring. Monorepo frontend qismidagi xato uchun `python3 tools/engine.py context 001 bug --area frontend --budget 8000` ishlating. Natijada tasdiqlar, kerakli skill’lar, hujjatlar va oxirgi tegishli sessiya yozuvi chiqadi.
 
