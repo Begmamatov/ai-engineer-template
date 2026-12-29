@@ -33,7 +33,7 @@ Use the same spec and area in both sessions. The default budget is 12,000 UTF-8 
 
 After initialization, run `python3 tools/engine.py skills plan`. For a monorepo frontend bug use `python3 tools/engine.py skills bug --area frontend`. The [skill guide](SKILLS.md) explains the four tasks, versions and dependency checks.
 
-Spring and fullstack share Java layer checks. React and fullstack run ESLint, Hooks checks and strict TypeScript. Fullstack validates OpenAPI before generating types. For the Python CI checks, install `python3 -m pip install -r tools/quality.txt` in a virtual environment and run `python3 tools/python_quality.py`. Python projects with requirements.txt also run pip-audit. To see each check pass and fail on a generated project, install gitleaks and run `python3 -m unittest discover -s tests -p smoke_python.py` in the same environment.
+Spring and fullstack share Java layer checks. React, Next.js and fullstack run ESLint, Hooks checks and strict TypeScript. Fullstack validates OpenAPI before generating types. For the Python CI checks, install `python3 -m pip install -r tools/quality.txt` in a virtual environment and run `python3 tools/python_quality.py`. Python projects with requirements.txt also run pip-audit. To see each check pass and fail on a generated project, install gitleaks and run `python3 -m unittest discover -s tests -p smoke_python.py` in the same environment.
 
 These instructions target new projects. For an existing project, try the new template in a separate copy, compare the generated configs and skill copies, update the lockfile and review the resulting changes before renewing approvals. Do not reinitialize a live project.
 
@@ -80,6 +80,7 @@ Choose **Use this template** on GitHub. Run commands from the root of your new r
 |---|---|---|---|
 | api | [spring] | [modular] | Java 21, Spring Boot 4, JUnit, Maven clean verify |
 | web | [react] | [simple] | Strict TypeScript, Vitest, Vite build |
+| web | [next] | [simple] | ESLint, strict TypeScript, Next.js build, Playwright in Chrome |
 | api | [python] or [javascript] | [modular] | Layer imports, syntax and tests |
 | cli | [python] or [javascript] | [simple] | Syntax and tests |
 | web | [javascript] | [simple] | ESM syntax and Node tests |
@@ -90,8 +91,11 @@ Use a separate template copy for each app. Choose **one** initialization command
 
 - Spring Boot API: `python3 tools/engine.py init MyApi api spring`. Use `src/main/java/example/App.java` and `src/test/java/example/AppTest.java` in files.txt. Put domain, application and adapters packages below your application package. Use Java imports on separate lines. Maven runs JUnit and builds the executable JAR in target/.
 - React web: `python3 tools/engine.py init MyWeb web react`. Run `npm install` and commit package-lock.json. List `src/main.tsx`, `src/components/App.tsx` and `checks/App.test.tsx` in files.txt. Mount to #root. Use `npm run dev` for local development.
+- Next.js web: `python3 tools/engine.py init MySite web next`. Run `npm install` and commit package-lock.json. List `src/app/layout.tsx`, `src/app/page.tsx` and at least one browser test such as `checks/home.spec.ts` in files.txt. Write route folders such as `src/app/orders/[id]/page.tsx` as they are. `verify` builds the app and tests that build in your installed Chrome on port 3100. Set PORT to use another one. Next.js collects anonymous usage data unless you set NEXT_TELEMETRY_DISABLED=1.
 
-Initialization creates configuration and empty source folders. Follow steps 4–8 before implementing features. The [build examples](tests/smoke_stacks.py) show working source and tests. Run `python3 -m unittest discover -s tests -p smoke_stacks.py` for both builds in temporary projects. React tests render static markup without a browser. The Java import check is a convention check, not a full dependency analysis.
+Choose [react] for a client-only app served as static files. Choose [next] when you need server rendering or server routes and can run Node in production.
+
+Initialization creates configuration and empty source folders. Follow steps 4–8 before implementing features. The [build examples](tests/smoke_stacks.py) show working source and tests. Run `python3 -m unittest discover -s tests -p smoke_stacks.py` for all three builds in temporary projects. It needs Chrome for the Next.js tests. The Vite React tests render static markup without a browser. The Java import check is a convention check, not a full dependency analysis.
 
 Alternatively, initialize a Python API.
 
@@ -155,7 +159,7 @@ The approved file lists are combined. Drafts may coexist with approved features.
 
 ## Limits
 
-The approval hash detects changes. It cannot authenticate the reviewer. `approve` requires an interactive terminal, and `.claude/hooks/guard.py` blocks unapproved code and edits to the standards inside Claude Code. Shell matching is a heuristic and other agents do not run this hook. Configure required reviews and checks on your Git host to protect merges. The validator checks document structure. A human must assess the content. JavaScript imports are matched by pattern, so unusual syntax can be missed. The web profile has no browser test.
+The approval hash detects changes. It cannot authenticate the reviewer. `approve` requires an interactive terminal, and `.claude/hooks/guard.py` blocks unapproved code and edits to the standards inside Claude Code. Shell matching is a heuristic and other agents do not run this hook. Configure required reviews and checks on your Git host to protect merges. The validator checks document structure. A human must assess the content. JavaScript imports are matched by pattern, so unusual syntax can be missed. The [react] and [javascript] web profiles have no browser test.
 
 ## Extend the template
 

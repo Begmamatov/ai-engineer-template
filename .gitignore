@@ -6,5 +6,8 @@ __pycache__/
 *.pyc
 .DS_Store
 dist/
+.next/
+next-env.d.ts
+test-results/
 target/
 evals/local/

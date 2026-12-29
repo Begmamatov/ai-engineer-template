@@ -29,6 +29,7 @@
 | T25 | Done | T24 | Document release plans through v1.2 and link both guides |
 
 ## Work log
+Claude • T06 • profiles/next.json, profiles/next, catalog/next-check, catalog/registry.json, tools/engine.py, tests/smoke_stacks.py, tests/test_engine.py, .gitignore, README.md, ROADMAP.md • A generated app passed lint, strict types, build and a Playwright test in Chrome. Bad lint, types, imports and UI behavior each stopped at the right step. The build leaves approved files unchanged. Vite, Spring and fullstack smoke tests, 66 unit tests, Semgrep, Trivy and the compatibility check passed locally. Not run on GitHub yet. npm reports that ESLint 9 is no longer supported. The React profiles use it too.
 Claude • T27 • tools/trials.py, tests/test_trials.py, evals/cases, evals/graders, evals/experiment.example.json, evals/README.md, tools/python_quality.py, README.md, ROADMAP.md • Pairs, alternating order, isolation, external graders, timeouts, retries, unmatched pairs and the spending limit are covered by 13 tests with scripted agents. Nine deliberate defects in the runner were all caught. No model was called. Missing for Done: one observed pair with the owner's harness, provider and budget.
 Claude • T07 • tests/smoke_python.py, tools/python_quality.py, .github/workflows/ci.yml, README.md, ROADMAP.md • Ruff, mypy, pip-audit and gitleaks each passed on a clean generated project and failed on a bad one. This exposed a defect: mypy stopped a plan-only Python PR because src/ was still empty. Fixed. 3 smoke tests and 50 unit tests passed locally. The new CI step has not run on GitHub yet.
 Claude • T26 • tools/observations.py, tools/evaluate.py, tools/python_quality.py, tests/test_observations.py, evals/README.md, README.md, ROADMAP.md • The timeout test failed first (evaluator: Invalid cost_usd), then passed. All 50 unit tests, Ruff, mypy and template CI passed locally. The report for evals/example.jsonl kept every earlier value. No observed runs yet.
@@ -55,7 +56,7 @@ T10 • Codex • Translate root documents, templates, skills, validators and te
 
 | Version | Scope | Release evidence |
 |---|---|---|
-| [v0.8](#v08) | Planned · Agent evaluation | Reproducible observed comparison with failures included |
+| [v0.8](#v08) | In progress · Agent evaluation | Reproducible observed comparison with failures included |
 | [v0.9](#v09) | Planned · Multi-agent coordination | Two agents complete one task without conflicting writes |
 | [v1.0](#v10) | Planned · Production readiness | Staging release, recovery drill and independent approval |
 | [v1.1](#v11) | Proposed · Learning from defects | A reviewed fix prevents recurrence on a held-out case |
@@ -63,7 +64,7 @@ T10 • Codex • Translate root documents, templates, skills, validators and te
 
 ### Start here
 
-**Next implementation task: T06.** Read [the React profile](profiles/react.json), [the engine](tools/engine.py) and [the build tests](tests/smoke_stacks.py). Write a failing smoke test for a generated project first. Then close T27 with one observed pair, following [the experiment protocol](evals/README.md#run-paired-trials). Real runs require an agreed provider, budget and permission.
+**Next implementation task: close T27, then T08.** Both wait for the owner. Agree on a provider, a harness command, a budget and permission, then run one observed pair with [the paired runner](evals/README.md#run-paired-trials). Review its patch and usage before starting T08. T09 can proceed separately once the owner provides a disposable GitHub repository.
 
 Use T IDs for template work and P IDs for application work. Keep status and ownership in this file. Choose a Planned task whose dependencies are Done. Prefer P0 (release blocker) over P1 (follow-up). Record the owner, touched paths and verification in the work log before editing. Mark a task Done only with evidence. For a blocked task, record the missing condition and the last verified result. Proposed tasks require an explicit decision to schedule them.
 
@@ -71,7 +72,7 @@ Use T IDs for template work and P IDs for application work. Keep status and owne
 
 | ID | Status | Priority | Depends on | Acceptance criterion |
 |---|---|---|---|---|
-| T06 | Planned | P0 | T04 | Deliver a separate Next.js profile with strict types, lint, build and browser tests. The existing Vite profile stays available. |
+| T06 | Done | P0 | T04 | Deliver a separate Next.js profile with strict types, lint, build and browser tests. The existing Vite profile stays available. |
 | T07 | Done | P0 | T04 | Verify Ruff, mypy, dependency and secret checks on a generated Python project with both passing and failing fixtures. |
 | T08 | Planned | P0 | T06, T07, T27 | Compare quality, time, tokens and cost on identical tasks with and without skills. Retain the original stack prerequisites and report incomplete observations. First decide how cases handle the engine.py commands that catalog skills require. |
 | T09 | Planned | P0 | T05 | On a disposable repository, prove a missing review or failing required check prevents merge. Confirm a reviewed, passing change can merge. Do not change the owner's live branch rules during the drill. |

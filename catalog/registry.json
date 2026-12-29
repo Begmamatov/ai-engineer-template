@@ -22,6 +22,7 @@
     "profiles": [
       "fullstack",
       "javascript",
+      "next",
       "python",
       "react",
       "spring"
@@ -33,6 +34,7 @@
     "profiles": [
       "fullstack",
       "javascript",
+      "next",
       "python",
       "react",
       "spring"
@@ -44,6 +46,7 @@
     "profiles": [
       "fullstack",
       "javascript",
+      "next",
       "python",
       "react",
       "spring"
@@ -61,6 +64,13 @@
       "web-design",
       "react-check"
     ]
+  },
+  "next-check": {
+    "version": "1.0.0",
+    "profiles": [
+      "next"
+    ],
+    "requires": []
   },
   "node-check": {
     "version": "1.0.0",
@@ -97,6 +107,7 @@
     "profiles": [
       "fullstack",
       "javascript",
+      "next",
       "python",
       "react",
       "spring"
@@ -106,9 +117,10 @@
   "web-design": {
     "version": "1.0.0",
     "profiles": [
-      "react",
+      "fullstack",
       "javascript",
-      "fullstack"
+      "next",
+      "react"
     ],
     "requires": []
   }
