@@ -1,0 +1,4 @@
+def split(total, parts):
+    if parts < 1:
+        raise ValueError('parts must be positive')
+    return [total // parts] * parts

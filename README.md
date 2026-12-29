@@ -27,6 +27,7 @@ Ikkala sessiyada bir xil spec va hududni tanlang. Standart limit 12 000 UTF-8 ba
 - CI ichida uchta mahalliy Semgrep qoidasi ishlaydi. Trivy maxfiy ma’lumot va konfiguratsiyani tekshiradi. Merge nazorati uchun GitHub sozlamalarida scan va verify majburiy bo‘lishi kerak.
 - `python3 tools/evaluate.py evals/example.jsonl` buyrug‘i **sun’iy** ma’lumotda hisobot yaratadi. Haqiqiy natijalar uchun [tajriba tartibi](evals/README.md) bilan tanishing. Pullik so‘rov yuborilmaydi.
 - Yozib olingan natijalarni hisobotdan oldin `python3 tools/observations.py FAYL` bilan tekshiring. [Versiyalangan format](evals/README.md#observation-format) muvaffaqiyatsiz urinish, qayta urinish va timeout’larni saqlaydi. Noma’lum sarf yozuvda ham, hisobotda ham null bo‘ladi. Uning o‘rniga nol yozilmaydi.
+- [Juft sinovlarni](evals/README.md#run-paired-trials) modelsiz sinab ko‘rish uchun `python3 tools/trials.py evals/experiment.example.json offline-check` buyrug‘ini bajaring. Har bir urinish toza repo va tashqi grader bilan ishlaydi. Xato, qayta urinish va timeout’lar saqlanadi. Xarajat limitiga yetganda sinov to‘xtaydi. Haqiqiy model bilan ishlashdan oldin limitni inson terminalda tasdiqlaydi.
 
 ## Sifat nazorati va skill tanlash
 
@@ -106,6 +107,7 @@ Ikkala sessiyada bir xil spec va hududni tanlang. Standart limit 12 000 UTF-8 ba
 - CI ichida uchta mahalliy Semgrep qoidasi ishlaydi. Trivy maxfiy ma’lumot va konfiguratsiyani tekshiradi. Merge nazorati uchun GitHub sozlamalarida scan va verify majburiy bo‘lishi kerak.
 - `python3 tools/evaluate.py evals/example.jsonl` buyrug‘i **sun’iy** ma’lumotda hisobot yaratadi. Haqiqiy natijalar uchun [tajriba tartibi](evals/README.md) bilan tanishing. Pullik so‘rov yuborilmaydi.
 - Yozib olingan natijalarni hisobotdan oldin `python3 tools/observations.py FAYL` bilan tekshiring. [Versiyalangan format](evals/README.md#observation-format) muvaffaqiyatsiz urinish, qayta urinish va timeout’larni saqlaydi. Noma’lum sarf yozuvda ham, hisobotda ham null bo‘ladi. Uning o‘rniga nol yozilmaydi.
+- [Juft sinovlarni](evals/README.md#run-paired-trials) modelsiz sinab ko‘rish uchun `python3 tools/trials.py evals/experiment.example.json offline-check` buyrug‘ini bajaring. Har bir urinish toza repo va tashqi grader bilan ishlaydi. Xato, qayta urinish va timeout’lar saqlanadi. Xarajat limitiga yetganda sinov to‘xtaydi. Haqiqiy model bilan ishlashdan oldin limitni inson terminalda tasdiqlaydi.
 
 ## Sifat nazorati va skill tanlash
 

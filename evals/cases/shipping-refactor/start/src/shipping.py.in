@@ -1,0 +1,18 @@
+def domestic(grams):
+    if grams <= 0:
+        raise ValueError('grams must be positive')
+    if grams <= 1000:
+        return 499
+    if grams <= 5000:
+        return 899
+    return 1499
+
+
+def international(grams):
+    if grams <= 0:
+        raise ValueError('grams must be positive')
+    if grams <= 1000:
+        return 499 + 1000
+    if grams <= 5000:
+        return 899 + 1000
+    return 1499 + 1000

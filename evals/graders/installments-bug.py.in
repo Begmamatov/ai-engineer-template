@@ -1,0 +1,39 @@
+"""Installments add up to the total.
+
+Usage: python3 -I grader.py WORKTREE. The solution runs in a child process that never sees the expected values."""
+import json
+import subprocess
+import sys
+
+CHILD = """
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from src.installments import split
+def call(function, args):
+    try:
+        return function(*args)
+    except ValueError:
+        return 'ValueError'
+print(json.dumps([call(split, args) for args in json.loads(sys.argv[2])]))
+"""
+CASES = [
+    ([100, 3], [34, 33, 33]),
+    ([101, 3], [34, 34, 33]),
+    ([99, 3], [33, 33, 33]),
+    ([2, 4], [1, 1, 0, 0]),
+    ([0, 2], [0, 0]),
+    ([7, 1], [7]),
+    ([100, 0], 'ValueError'),
+]
+
+
+def results():
+    try:
+        r = subprocess.run([sys.executable, '-I', '-c', CHILD, sys.argv[1], json.dumps([args for args, _ in CASES])],
+                           capture_output=True, encoding='utf-8', timeout=20)
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except (subprocess.TimeoutExpired, ValueError):
+        return None
+
+
+print(json.dumps({'passed': results() == [expected for _, expected in CASES]}))

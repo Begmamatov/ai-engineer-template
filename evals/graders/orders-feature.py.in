@@ -1,0 +1,40 @@
+"""The optional status filters orders and leaves the input alone.
+
+Usage: python3 -I grader.py WORKTREE. The solution runs in a child process that never sees the expected values."""
+import json
+import subprocess
+import sys
+
+CHILD = """
+import json, sys
+sys.path.insert(0, sys.argv[1])
+from src.orders import summarize
+def call(function, args):
+    try:
+        return function(*args)
+    except ValueError:
+        return 'ValueError'
+print(json.dumps([[call(summarize, args), args[0]] for args in json.loads(sys.argv[2])]))
+"""
+ORDERS = [{'amount': 500, 'status': 'paid'}, {'amount': 250, 'status': 'open'}, {'amount': 300, 'status': 'paid'}]
+CASES = [([ORDERS, *status], [{'count': count, 'total': total}, ORDERS]) for status, count, total in [
+    ([], 3, 1050),
+    ([None], 3, 1050),
+    (['paid'], 2, 800),
+    (['open'], 1, 250),
+    (['Paid'], 0, 0),
+    (['pai'], 0, 0),
+    ([''], 0, 0),
+]]
+
+
+def results():
+    try:
+        r = subprocess.run([sys.executable, '-I', '-c', CHILD, sys.argv[1], json.dumps([args for args, _ in CASES])],
+                           capture_output=True, encoding='utf-8', timeout=20)
+        return json.loads(r.stdout) if r.returncode == 0 else None
+    except (subprocess.TimeoutExpired, ValueError):
+        return None
+
+
+print(json.dumps({'passed': results() == [expected for _, expected in CASES]}))

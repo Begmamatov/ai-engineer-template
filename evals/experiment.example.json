@@ -1,0 +1,14 @@
+{
+  "dataset": "fixture",
+  "model": "none",
+  "harness": "no-op",
+  "skill": "debug-regression",
+  "command": ["python3", "-c", "pass"],
+  "tasks": ["installments-bug", "orders-feature", "shipping-refactor"],
+  "trials": 1,
+  "attempts": 1,
+  "timeout_seconds": 60,
+  "limit_usd": 1,
+  "reserve_usd": 0.1,
+  "pass_env": []
+}

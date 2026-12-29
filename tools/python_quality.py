@@ -15,7 +15,8 @@ targets = ['tools/registry.py', 'tools/python_quality.py', 'tools/observations.p
 if project:
     # mypy fails on a folder without Python files, which is normal before the plan is approved.
     targets += [folder for folder in ('src', 'checks') if any(Path(folder).rglob('*.py'))]
-run('ruff', 'check', '--select', 'E9,F,B', *targets)
+run('ruff', 'check', '--select', 'E9,F,B', 'tools/trials.py', *targets)
 run('mypy', '--check-untyped-defs', '--explicit-package-bases', *targets)
+run('mypy', '--check-untyped-defs', 'tools/trials.py')  # imports its neighbors by plain name
 if project and Path('requirements.txt').exists():
     run('pip_audit', '-r', 'requirements.txt')
