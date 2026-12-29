@@ -1,4 +1,4 @@
-# AI Engineer • v0.6.1
+# AI Engineer • v0.7.0
 | ID | Status | Depends on | Acceptance criterion |
 |---|---|---|---|
 | T01 | Done | — | Record evidence for product, stack and architecture decisions |
@@ -19,8 +19,11 @@
 | T20 | Done | T18 | Java bytecode, style, bug and migration checks |
 | T21 | Done | T18 | Baseline contract regression and security scans |
 | T22 | Done | T19 | Offline paired evaluator with independent fixtures |
+| T23 | Done | T19 | Bounded context by spec, task and area, with decisions and approvals |
+| T24 | Done | T23 | Source-linked knowledge, handoff history and freshness checks |
 
 ## Work log
+Codex • T23–T24 • tools, tests, agent instructions, knowledge and guides • 42 local tests passed, including 9 session, isolation and freshness checks
 Codex • T20–T22 • 33 local tests passed. Java, Flyway, Chrome and repository scans passed in [CI](https://github.com/Begmamatov/ai-engineer-template/actions/runs/52454722260). T08 still requires measured runs.
 Codex • T20–T22 • profiles, tools, tests, CI, guides • regression suite, clean builds and paired fixtures
 Codex • T18–T19 • engine, profiles, skills, tests, CI, guides • regression tests and live framework builds

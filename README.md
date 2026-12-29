@@ -1,8 +1,21 @@
-# AI Engineer Template · 0.6.1
+# AI Engineer Template · 0.7.0
 
 Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatlashtiring, so‘ng profilni tekshirib, kodga o‘ting.
 
 [English README](https://github.com/Begmamatov/ai-engineer-template/blob/main/README.md)
+
+## Ishni boshqa agentda davom ettirish
+
+Loyiha yaratilgach `python3 tools/engine.py context 001 plan` buyrug‘ini bajaring. Monorepo frontend qismidagi xato uchun `python3 tools/engine.py context 001 bug --area frontend --budget 8000` ishlating. Natijada tasdiqlar, kerakli skill’lar, hujjatlar va oxirgi tegishli sessiya yozuvi chiqadi.
+
+Agentni almashtirishdan oldin bajarilgan ish va keyingi qadamni yozing.
+
+```sh
+python3 tools/engine.py handoff 001 --done "API tekshirildi" --next "Xato holatlariga test yozish" --evidence "Testlar hali bajarilmadi"
+python3 tools/engine.py context 001 review
+```
+
+Ikkala sessiyada bir xil spec va hududni tanlang. Standart limit 12 000 UTF-8 bayt. Kontekst kod yozishga ruxsat bermaydi. [Bilimlar qo‘llanmasi](knowledge/README.md) da yozuvlar, manba o‘zgarishi va maxfiylik cheklovlari bayon qilingan.
 
 ## Muhandislik nazorati va skill tajribalari
 
@@ -67,7 +80,20 @@ Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 24 kerak. Templat
 | cli | [python] yoki [javascript] | [simple] | Sintaksis va test |
 | web | [javascript] | [simple] | ESM sintaksisi va Node testi |
 
-### Muhandislik nazorati va skill tajribalari
+### Ishni boshqa agentda davom ettirish
+
+Loyiha yaratilgach `python3 tools/engine.py context 001 plan` buyrug‘ini bajaring. Monorepo frontend qismidagi xato uchun `python3 tools/engine.py context 001 bug --area frontend --budget 8000` ishlating. Natijada tasdiqlar, kerakli skill’lar, hujjatlar va oxirgi tegishli sessiya yozuvi chiqadi.
+
+Agentni almashtirishdan oldin bajarilgan ish va keyingi qadamni yozing.
+
+```sh
+python3 tools/engine.py handoff 001 --done "API tekshirildi" --next "Xato holatlariga test yozish" --evidence "Testlar hali bajarilmadi"
+python3 tools/engine.py context 001 review
+```
+
+Ikkala sessiyada bir xil spec va hududni tanlang. Standart limit 12 000 UTF-8 bayt. Kontekst kod yozishga ruxsat bermaydi. [Bilimlar qo‘llanmasi](knowledge/README.md) da yozuvlar, manba o‘zgarishi va maxfiylik cheklovlari bayon qilingan.
+
+## Muhandislik nazorati va skill tajribalari
 
 - Spring va fullstack loyihalarida Maven verify orqali Checkstyle, ArchUnit va yuqori ustuvorlikdagi SpotBugs tekshiruvlari ishlaydi. tools/java va tools/checkstyle.xml ni saqlang.
 - Fullstack Flyway ishlatadi. Avvalgi migratsiyani o‘zgartirmang. backend/src/main/resources/db/migration ichiga yangi raqamli SQL fayl qo‘shing. Namuna testi vaqtinchalik PostgreSQL bazasida migratsiya tarixini tekshiradi.
