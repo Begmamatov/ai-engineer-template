@@ -16,6 +16,13 @@
     "frontend/src",
     "frontend/checks"
   ],
+  "optional": [
+    "frontend/vite.config.ts",
+    "frontend/.npmrc",
+    "backend/.mvn/**/*",
+    ".mvn/**/*"
+  ],
+  "lock": "frontend/package-lock.json",
   "config": {},
   "files": [
     "backend/pom.xml",

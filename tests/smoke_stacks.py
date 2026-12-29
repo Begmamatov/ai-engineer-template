@@ -4,17 +4,19 @@ from test_engine import Base
 
 
 class BuildProfiles(Base):
-    def build(self, kind, stack, files):
+    def build(self, kind, stack, files, settings={}):
         self.project(kind, stack, approved=False)
         self.put('specs/001/files.txt', '\n'.join(files))
         self.call('plan')
+        for name, body in settings.items():
+            self.put(name, body)
+        if stack in ('react', 'next'):
+            subprocess.run(['npm', 'install', '--no-audit', '--no-fund'], cwd=self.root, check=True)
         self.approve('base')
         self.approve('001')
         self.call('ready')
         for name, body in files.items():
             self.put(name, body)
-        if stack in ('react', 'next'):
-            subprocess.run(['npm', 'install', '--no-audit', '--no-fund'], cwd=self.root, check=True)
         self.assertIn('ci code', self.call('ci'))
 
     def test_spring(self):
@@ -41,6 +43,12 @@ class AppTest {
     @Test void greeting() { assertEquals("hello", app.hello()); }
 }'''})
         self.assertTrue(any((self.root/'target').glob('*.jar')))
+        # Even an approved Maven setting cannot switch the tests off.
+        for setting, ok in (('-DskipTests', True), ('-Dtest=AppTest', False)):
+            with self.subTest(setting):
+                self.put('.mvn/maven.config', setting)
+                self.approve('base')
+                self.assertIn('ci code' if ok else 'JAVA-01', self.call('ci', ok=ok))
 
     def test_react(self):
         self.build('web', 'react', {
@@ -51,8 +59,10 @@ createRoot(document.getElementById('root')!).render(<App />);""",
             'checks/App.test.tsx': """import {expect, test} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {App} from '../src/components/App';
-test('renders heading', () => expect(renderToStaticMarkup(<App />)).toBe('<h1>Hello</h1>'));"""})
+test('renders heading', () => expect(renderToStaticMarkup(<App />)).toBe('<h1>Hello</h1>'));"""},
+            {'vite.config.ts': "import {defineConfig} from 'vite';\nexport default defineConfig({build: {sourcemap: true}});\n"})
         self.assertTrue((self.root/'dist/index.html').exists())
+        self.assertTrue(any((self.root/'dist/assets').glob('*.map')))  # vite.config.ts was used
 
     def test_next(self):
         page = """import Link from 'next/link';

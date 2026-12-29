@@ -19,5 +19,10 @@
     "index.html",
     "eslint.config.mjs"
   ],
+  "optional": [
+    "vite.config.ts",
+    ".npmrc"
+  ],
+  "lock": "package-lock.json",
   "config": {}
 }

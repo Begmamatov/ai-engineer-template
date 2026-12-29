@@ -1,4 +1,4 @@
-# AI Engineer Template · 0.7.0
+# AI Engineer Template · 0.7.1
 
 Har yangi loyiha uchun bir xil tartib. Avval muammo va texnik qarorlarni hujjatlashtiring, so‘ng profilni tekshirib, kodga o‘ting.
 
@@ -79,7 +79,7 @@ Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 24 kerak. Templat
 
 | Tur | Stack belgisi | Arxitektura belgisi | Majburiy tekshiruv |
 |---|---|---|---|
-| api | [spring] | [modular] | Java 21, Spring Boot 4, JUnit, Maven clean verify |
+| api | [spring] | [modular] | Java 21, Spring Boot 4.2, JUnit, Maven clean verify |
 | web | [react] | [simple] | Strict TypeScript, Vitest, Vite build |
 | web | [next] | [simple] | ESLint, strict TypeScript, Next.js build, Chrome’da Playwright |
 | api | [python] yoki [javascript] | [modular] | Qatlam importlari, sintaksis, test |
@@ -125,7 +125,7 @@ Mavjud loyihani qayta boshlamang. Avval alohida nusxada yangi konfiguratsiya va 
 Har bir ilova uchun alohida template nusxasini yarating. Bitta nusxada faqat bitta init buyrug‘ini bajaring.
 
 - Spring Boot API uchun `python3 tools/engine.py init MyApi api spring`. files.txt ichiga `src/main/java/example/App.java` va `src/test/java/example/AppTest.java` yozing. domain, application va adapters paketlarini ilova paketi ichiga joylang. Importlarni alohida satrda yozing. Maven JUnit testlarini bajaradi va target/ ichida JAR yaratadi.
-- React web uchun `python3 tools/engine.py init MyWeb web react`. `npm install` ni bajaring va package-lock.json ni commitga qo‘shing. files.txt ichiga `src/main.tsx`, `src/components/App.tsx` va `checks/App.test.tsx` yozing. Ilovani #root ga ulang. Lokal ishga tushirish uchun `npm run dev` ishlating.
+- React web uchun `python3 tools/engine.py init MyWeb web react`. `npm install` ni bajaring va package-lock.json ni commitga qo‘shing. files.txt ichiga `src/main.tsx`, `src/components/App.tsx` va `checks/App.test.tsx` yozing. Ilovani #root ga ulang. Lokal ishga tushirish uchun `npm run dev` ishlating. Alias, plagin yoki proxy kerak bo‘lsa, loyiha ildiziga `vite.config.ts` qo‘shing. Monorepoda u `frontend/` ichida turadi.
 - Next.js web uchun `python3 tools/engine.py init MySite web next`. `npm install` ni bajaring va package-lock.json ni commitga qo‘shing. files.txt ichiga `src/app/layout.tsx`, `src/app/page.tsx` va kamida bitta brauzer testini, masalan `checks/home.spec.ts` ni yozing. `src/app/orders/[id]/page.tsx` kabi yo‘llarni o‘z holicha yozing. `verify` ilovani build qiladi va o‘sha buildni kompyuteringizdagi Chrome’da 3100-portda tekshiradi. Boshqa port uchun PORT ni belgilang. NEXT_TELEMETRY_DISABLED=1 bo‘lmasa, Next.js anonim foydalanish ma’lumotini yuboradi.
 
 Statik fayl sifatida tarqatiladigan, faqat brauzerda ishlaydigan ilova uchun [react] ni tanlang. Server rendering yoki server route kerak bo‘lsa va productionda Node ishlata olsangiz, [next] ni tanlang.
@@ -154,7 +154,7 @@ python3 tools/engine.py init MyService api python
 python3 tools/engine.py plan
 ```
 
-6. Mas’ul inson qarorni ko‘rib chiqadi. Muqobil nega rad etildi? Oqimda xatoni qanday tiklaymiz? Qabul mezonini qanday inkor qilish mumkin? Javoblar yetarli bo‘lsa Owner o‘rniga ismingizni yozing. Terminal so‘raganda avval base, keyingi buyruqda 001 kiriting.
+6. Mas’ul inson qarorni ko‘rib chiqadi. Muqobil nega rad etildi? Oqimda xatoni qanday tiklaymiz? Qabul mezonini qanday inkor qilish mumkin? Javoblar yetarli bo‘lsa Owner o‘rniga ismingizni yozing. Terminal so‘raganda avval base, keyingi buyruqda 001 kiriting. `npm install` ni base tasdig‘idan oldin bajaring. base endi `package-lock.json`, `requirements*.txt`, `.npmrc`, `vite.config.ts` va `.mvn/` sozlamalarini ham qamraydi. Paket qo‘shilsa yoki yangilansa, base qayta tasdiqlanadi. 0.7.1 ga o‘tgan eski loyihalar ham base tasdig‘ini yangilaydi.
 
 ```sh
 python3 tools/engine.py approve base Owner

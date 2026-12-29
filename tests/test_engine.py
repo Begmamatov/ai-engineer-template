@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path as P
+from unittest import mock
 
 PY_TEST = 'import unittest\nfrom src.domain.core import value\nclass T(unittest.TestCase):\n def test_value(self): self.assertEqual(value,1)'
 JS_TEST = "import test from 'node:test'; import {x} from '../src/core.mjs'; import assert from 'node:assert/strict'; test('x',()=>assert.equal(x,1))"
@@ -40,8 +41,17 @@ class Base(unittest.TestCase):
     def stop(self, code, action='verify'):
         self.assertIn(code, self.call(action, ok=False))
 
+    def install(self):
+        """A placeholder lockfile. The smoke tests replace this with a real npm install."""
+        stack = json.loads((self.root / 'project.json').read_text())['stack']
+        lock = json.loads((self.root / f'profiles/{stack}.json').read_text()).get('lock')
+        if lock and not (self.root / lock).exists():
+            self.put(lock, '{}')
+
     def approve(self, scope):
         """Simulates a human terminal with a pty."""
+        if scope == 'base':
+            self.install()
         master, slave = pty.openpty()
         os.write(master, (scope + '\n').encode())
         r = subprocess.run([sys.executable, 'tools/engine.py', 'approve', scope, 'fixture'], cwd=self.root,
@@ -286,7 +296,9 @@ class TestFrameworks(Base):
         self.call('ready', '--path', page)
         self.put('next-env.d.ts', '// written by next build')
         self.put(page, 'export default function Page() { return null }')
-        self.stop('npm install')
+        (self.root / 'package-lock.json').unlink()
+        self.stop('stale: base')
+        self.put('package-lock.json', '{}')
         self.put('middleware.ts', 'export {}')
         self.stop('CODE-01', 'ci')
         (self.root / 'middleware.ts').unlink()
@@ -309,6 +321,75 @@ class TestFrameworks(Base):
         self.put(java, 'import org.springframework.stereotype.Component;')
         self.put(test, 'class AppTest {}')
         self.stop('ARCH-03')
+
+class TestSettings(Base):
+    def test_dependencies_need_approval(self):
+        for kind, stack, name in [('api', 'python', 'requirements.txt'), ('api', 'python', 'requirements-dev.txt'),
+                                  ('cli', 'javascript', 'package-lock.json'), ('web', 'react', 'package-lock.json'),
+                                  ('web', 'react', '.npmrc'), ('web', 'react', 'vite.config.ts'),
+                                  ('web', 'next', 'package-lock.json'), ('api', 'spring', '.mvn/maven.config'),
+                                  ('fullstack', 'fullstack', 'frontend/package-lock.json'),
+                                  ('fullstack', 'fullstack', 'frontend/vite.config.ts'),
+                                  ('fullstack', 'fullstack', 'backend/.mvn/maven.config')]:
+            with self.subTest(stack=stack, name=name):
+                f = Base()
+                f.setUp()
+                self.addCleanup(f.doCleanups)
+                f.call('init', 'Example', kind, stack)
+                f.put('specs/001/files.txt', 'src/main.tsx')
+                for folder in ('docs', 'specs'):
+                    f.fill(folder, stack, {'api': 'modular', 'fullstack': 'monorepo'}.get(kind, 'simple'))
+                f.approve('base')
+                f.approve('001')
+                f.call('ready')
+                f.put(name, '# added')
+                f.stop('stale: base', 'ready')
+                f.approve('base')
+                f.call('ready')
+                f.put(name, '# edited')
+                f.stop('stale: base', 'ready')
+
+    def test_lockfile_comes_before_approval(self):
+        self.project('web', 'react', approved=False)
+        self.assertIn('npm install first', self.call('approve', 'base', 'Owner', ok=False))
+
+    def test_only_known_settings_at_root(self):
+        self.project('web', 'react', approved=False)
+        self.put('vite.config.ts', 'export default {}')
+        self.assertIn('ci plan', self.call('ci'))
+        self.put('vite.config.js', 'export default {}')
+        self.stop('CODE-01', 'ci')
+
+    def test_maven_must_run_tests(self):
+        self.project('api', 'spring', approved=False)
+        java, test = 'src/main/java/example/App.java', 'src/test/java/example/AppTest.java'
+        self.put('specs/001/files.txt', java + '\n' + test)
+        self.approve('base')
+        self.approve('001')
+        self.put(java, 'package example; class App {}')
+        self.put(test, 'package example; class AppTest {}')
+        for name in ('mvn', 'java'):
+            self.put(f'bin/{name}', '#!/bin/sh\necho "$@" > call.txt\nrm -rf target\n[ -d reports ] && mkdir target && cp -r reports target/surefire-reports\nexit 0\n')
+            (self.root / 'bin' / name).chmod(0o755)
+        path = f'{self.root / "bin"}:{os.environ["PATH"]}'
+        report = '<testsuite tests="{}" skipped="{}"/>'
+        with mock.patch.dict(os.environ, PATH=path):
+            self.stop('JAVA-01 the architecture test')
+            self.assertIn('-DskipTests=false', (self.root / 'call.txt').read_text())
+            self.put('reports/TEST-standards.ArchitectureTest.xml', report.format(1, 0))
+            self.stop('JAVA-01 no project tests')
+            self.put('reports/TEST-example.AppTest.xml', report.format(2, 2))
+            self.stop('JAVA-01 no project tests')
+            self.put('reports/TEST-example.AppTest.xml', report.format(2, 1))
+            self.call('verify')
+
+    def test_samples_are_built_only_in_the_template(self):
+        steps = P('.github/workflows/ci.yml').read_text().split('      - ')
+        samples = [s for s in steps if '-p smoke_' in s]
+        self.assertEqual(len(samples), 3)
+        for step in samples:
+            self.assertIn("if: hashFiles('project.json') == ''", step)
+
 
 class Fullstack(Base):
     def setup_stack(self):

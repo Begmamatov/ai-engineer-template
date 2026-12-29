@@ -1,4 +1,4 @@
-"""AI Engineer 0.7.0. Run from the project root."""
+"""AI Engineer 0.7.1. Run from the project root."""
 import argparse
 import ast
 import hashlib
@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path as P
 from registry import registry, route
 import context as brief
@@ -149,10 +150,17 @@ def check_scope(config, extra=None):
     require(not actual - allowed, f'SCOPE-01 unapproved paths: {sorted(actual - allowed)}')
 
 
+def optional_files(profile):
+    """Dependency and build settings a project may add. Adding, editing or removing one needs a new base approval."""
+    return [p for pattern in profile.get('optional', []) for p in sorted(P('.').glob(pattern)) if p.is_file()]
+
+
 def scope_files(scope, config):
     """base covers product, stack and architecture. Each spec is approved on its own."""
     if scope == 'base':
-        extra = [P(x) for x in profiles()[config['stack']].get('files', [])]
+        profile = profiles()[config['stack']]
+        lock = [P(profile['lock'])] if 'lock' in profile and P(profile['lock']).exists() else []
+        extra = sorted({P(x) for x in profile.get('files', [])} | set(optional_files(profile)) | set(lock))
         return base_docs() + extra + [P('project.json'), P(f"profiles/{config['stack']}.json")]
     return [P('specs', scope, name) for name in ('spec.md', 'files.txt')]
 
@@ -161,7 +169,7 @@ def digest(scope, config):
     h = hashlib.sha256()
     for p in sorted(scope_files(scope, config)):
         require(p.is_file(), f'Missing file: {p}')
-        h.update(dump([p.as_posix(), text(p)]).encode())
+        h.update(dump([p.as_posix(), hashlib.sha256(p.read_bytes()).hexdigest()]).encode())
     return h.hexdigest()
 
 
@@ -259,7 +267,11 @@ def ready(c):
 
 def approve(a):
     require(a.scope == 'base' or a.scope in spec_ids(), f'Unknown spec: {a.scope}')
-    c, _ = validate([] if a.scope == 'base' else [a.scope])
+    c, p = validate([] if a.scope == 'base' else [a.scope])
+    if a.scope == 'base' and 'lock' in p:
+        folder = P(p['lock']).parent.as_posix()
+        command = 'npm install' if folder == '.' else f'npm --prefix {folder} install'
+        require(P(p['lock']).is_file(), f'Run {command} first, so that base covers {p["lock"]}')
     require(a.owner.strip(), 'Owner required')
     require(sys.stdin.isatty(), 'A human must approve from an interactive terminal')
     print(f'Files covered by {a.scope}:', *scope_files(a.scope, c), sep='\n  ')
@@ -297,7 +309,7 @@ def code_files():
 
 def tool_files(profile):
     """Configuration covered by the base approval, and files that a framework writes itself."""
-    return profile.get('files', []) + profile.get('generated', [])
+    return profile.get('files', []) + profile.get('generated', []) + [p.as_posix() for p in optional_files(profile)]
 
 
 def check_places(profile):
@@ -370,6 +382,15 @@ def run(*cmd):
     subprocess.run(cmd, check=True)
 
 
+def maven(*args, target):
+    """Settings in .mvn can skip or filter tests, so check the reports instead of trusting the exit code."""
+    run('mvn', '-B', '-ntp', '-DskipTests=false', '-Dmaven.test.skip=false', *args, 'clean', 'verify')
+    reports = {p.name: ET.parse(p).getroot() for p in (target / 'surefire-reports').glob('TEST-*.xml')}
+    ran = {name: int(r.get('tests', 0)) - int(r.get('skipped', 0)) for name, r in reports.items()}
+    require(ran.pop('TEST-standards.ArchitectureTest.xml', 0) > 0, 'JAVA-01 the architecture test did not run')
+    require(sum(ran.values()) > 0, 'JAVA-01 no project tests ran')
+
+
 def verify(c, p):
     for cmd in p['commands']:
         require(shutil.which(cmd), f'Tool not found: {cmd}')
@@ -381,7 +402,7 @@ def verify(c, p):
         require(any(P('frontend/checks').rglob('*.test.ts*')), 'No UI tests')
         require(any(P('backend/src/test/java').rglob('*.java')), 'No Java tests')
         run('docker', 'compose', 'config', '-q')
-        run('mvn', '-B', '-ntp', '-f', 'backend/pom.xml', 'clean', 'verify')
+        maven('-f', 'backend/pom.xml', target=P('backend/target'))
         for script in ('contract', 'generate', 'lint', 'typecheck', 'test', 'build'):
             run('npm', '--prefix', 'frontend', 'run', script)
         return
@@ -389,7 +410,7 @@ def verify(c, p):
         check_scope(c)
         require(any(P('src/test/java').rglob('*.java')), 'No Java tests')
         java_boundaries(P('src/main/java'))
-        run('mvn', '-B', '-ntp', 'clean', 'verify')
+        maven(target=P('target'))
         return
     if c['stack'] == 'react':
         check_scope(c)

@@ -1,5 +1,5 @@
 {
   "kinds":["api"], "skill":"spring-check", "commands":["java","mvn"], "ext":"java",
   "folders":["src/main/java","src/main/resources","src/test/java"],
-  "files":["pom.xml"], "config":{}
+  "files":["pom.xml"], "optional":[".mvn/**/*"], "config":{}
 }
