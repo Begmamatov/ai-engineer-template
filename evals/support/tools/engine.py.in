@@ -1,0 +1,32 @@
+"""A small stand-in for the project engine, only for paired trials.
+
+Catalog skills ask the agent to run ready and verify. Both arms get this same file, so
+following a skill does not end in a missing command. It checks no approvals or layers."""
+import ast
+import sys
+import unittest
+from pathlib import Path
+
+
+def main():
+    action = sys.argv[1:]
+    if action not in (['ready'], ['verify']):
+        sys.exit('STOP: this trial project only has ready and verify')
+    if action == ['verify']:
+        for path in sorted(Path('src').rglob('*.py')):
+            ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
+        if not list(Path('checks').rglob('test_*.py')):
+            sys.exit('STOP: No tests found')
+        sys.path.insert(0, str(Path.cwd()))
+        sys.dont_write_bytecode = True
+        result = unittest.TextTestRunner().run(unittest.defaultTestLoader.discover('checks'))
+        if not result.wasSuccessful() or result.testsRun <= len(result.skipped):
+            sys.exit('STOP: Tests failed')
+    print('PASS', *action)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, SyntaxError) as error:
+        sys.exit(f'STOP: {error}')

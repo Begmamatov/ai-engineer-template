@@ -9,7 +9,7 @@ from typing import Any
 
 Record = dict[str, Any]
 
-SCHEMA = 1
+SCHEMAS = (1, 2)  # 2 adds interventions
 EXPERIMENT = ('dataset', 'model', 'harness', 'skill', 'version', 'budget')
 FIXTURE = ('revision', 'prompt_id', 'grader')
 LABELS = (*EXPERIMENT, *FIXTURE, 'run_id', 'task', 'trial', 'evidence')
@@ -32,11 +32,13 @@ def require(ok: object, reason: str) -> None:
 
 
 def check(row: Record) -> None:
-    for key in sorted(FIELDS - set(row)):
+    require('schema' in row, 'Missing field: schema')
+    require(type(row['schema']) is int and row['schema'] in SCHEMAS, f'Invalid schema: expected one of {SCHEMAS}')
+    fields = FIELDS | ({'interventions'} if row['schema'] == 2 else set())
+    for key in sorted(fields - set(row)):
         require(False, f'Missing field: {key}')
-    for key in sorted(set(row) - FIELDS):
+    for key in sorted(set(row) - fields):
         require(False, f'Unknown field: {key}')
-    require(type(row['schema']) is int and row['schema'] == SCHEMA, f'Invalid schema: expected {SCHEMA}')
     for key in LABELS:
         value = row[key]
         require(isinstance(value, str) and 0 < len(value.strip()) <= 1000 and '\n' not in value, f'Invalid {key}')
@@ -47,6 +49,8 @@ def check(row: Record) -> None:
     require(type(row['attempt']) is int and row['attempt'] > 0, 'Invalid attempt')
     require(type(row['seconds']) in (int, float) and math.isfinite(row['seconds']) and row['seconds'] > 0,
             'Invalid seconds')
+    helped = row.get('interventions')
+    require(helped is None or (type(helped) is int and helped >= 0), 'Invalid interventions: a count, or null if not recorded')
     for key, unit in USAGE.items():
         value = row[key]
         require((value is None) == (row[unit] == 'unavailable'),
@@ -80,7 +84,7 @@ def normalize(records: Iterable[Record]) -> list[Record]:
         label = ' '.join(name)
         require(sorted(attempts) == list(range(1, len(attempts) + 1)), f'Missing attempt: {label}')
         require('passed' not in [attempts[n] for n in range(1, len(attempts))], f'Extra attempt after a pass: {label}')
-    return [{**row, 'passed': row['outcome'] == 'passed'} for row in rows]
+    return [{'interventions': None, **row, 'passed': row['outcome'] == 'passed'} for row in rows]
 
 
 def load(path: Path) -> list[Record]:

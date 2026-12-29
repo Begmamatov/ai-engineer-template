@@ -32,7 +32,7 @@ class Observations(unittest.TestCase):
         self.assertEqual(failed['mean_seconds'], 300)
         self.assertIsNone(failed['mean_cost_usd'])
         self.assertIsNone(failed['usd_per_success'])
-        self.assertEqual(failed['unavailable'], {'tokens': 0, 'cost_usd': 1})
+        self.assertEqual(failed['unavailable'], {'tokens': 0, 'cost_usd': 1, 'interventions': 1})
         self.assertEqual(report['with']['mean_cost_usd'], 0.01)
 
     def test_missing_cost_hides_cost_per_success(self):
@@ -61,6 +61,15 @@ class Observations(unittest.TestCase):
         self.rejected('Unknown field: transcript', {**first, 'transcript': 'raw'}, second)
         self.rejected('credential', {**first, 'evidence': 'api_key=abc123'}, second)
 
+    def test_interventions(self):
+        pair = [record(r, a, schema=2, interventions=n) for r, a, n in (('r1', 'without', 0), ('r2', 'with', None))]
+        report = evaluate(normalize(pair))
+        self.assertEqual((report['without']['interventions'], report['with']['interventions']), (0, None))
+        self.rejected('Missing field: interventions', {k: v for k, v in pair[0].items() if k != 'interventions'}, pair[1])
+        self.rejected('Unknown field: interventions', record('r1', 'without', interventions=0))
+        for value in (-1, True, 1.0, '0'):
+            self.rejected('Invalid interventions', {**pair[0], 'interventions': value}, pair[1])
+
     def test_mixed_fixtures(self):
         first, second = record('r1', 'without'), record('r2', 'with')
         self.rejected('Mixed dataset', first, {**second, 'dataset': 'fixture'})
@@ -72,7 +81,7 @@ class Observations(unittest.TestCase):
         first, second = record('r1', 'without'), record('r2', 'with')
         self.rejected('Mixed token_unit', first, {**second, 'token_unit': 'uncached'})
         self.rejected('Mixed cost_source', first, {**second, 'cost_source': 'estimated'})
-        for change in (dict(schema=2), dict(schema=True), dict(outcome='ok'), dict(arm='control'), dict(attempt=0),
+        for change in (dict(schema=3), dict(schema=True), dict(outcome='ok'), dict(arm='control'), dict(attempt=0),
                        dict(token_unit='characters'), dict(cost_source='EUR'), dict(tokens=1.5), dict(tokens=True),
                        dict(tokens=-1), dict(cost_usd='0.01'), dict(cost_usd=float('nan')), dict(seconds=0),
                        dict(seconds=None), dict(cost_usd=None), dict(cost_source='unavailable'),
@@ -84,7 +93,7 @@ class Observations(unittest.TestCase):
         rows = [json.loads(line) for line in Path('evals/observations.example.jsonl').read_text().splitlines()]
         report = evaluate(normalize(rows))
         self.assertEqual((report['dataset'], report['cost_source'], report['token_unit']), ('fixture', 'billed', 'total'))
-        self.assertEqual(report['without']['unavailable'], {'tokens': 1, 'cost_usd': 1})
+        self.assertEqual(report['without']['unavailable'], {'tokens': 1, 'cost_usd': 1, 'interventions': 1})
         self.assertEqual(report['with']['usd_per_success'], 0.023)
 
     def test_command_line(self):

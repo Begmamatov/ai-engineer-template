@@ -27,7 +27,8 @@ Use the same spec and area in both sessions. The default budget is 12,000 UTF-8 
 - The scan job runs three local Semgrep rules and Trivy secret and configuration scans. Review the rules before extending the scope. Require scan and verify in repository settings to enforce merge checks.
 - Run `python3 tools/evaluate.py evals/example.jsonl` for a **synthetic** paired report. See the [experiment protocol](evals/README.md) for recording real measurements. No paid calls are made.
 - Run `python3 tools/observations.py FILE` to check recorded runs before reporting them. The [versioned format](evals/README.md#observation-format) keeps failures, retries and timeouts. Usage that was not recorded is null in the record and in the report, never zero.
-- Run `python3 tools/trials.py evals/experiment.example.json offline-check` to try [paired trials](evals/README.md#run-paired-trials) without a model. Each attempt gets a clean repository and an external grader. Failures, retries and timeouts are kept, and the run stops at the spending limit. Observed runs need a person to confirm the limit.
+- Run `python3 tools/trials.py evals/experiment.example.json offline-check` to try [paired trials](evals/README.md#run-paired-trials) without a model. Each attempt gets a clean repository and an external grader. Failures, retries and timeouts are kept, and the run stops at the spending limit. Observed runs need a person to confirm the limit. [Claude Code](evals/README.md#run-claude-code) is connected and ready for a first paid pair.
+- The [report](evals/README.md#read-the-report) shows sample size, uncertainty and missing data. It names a better or worse skill only when at least six tasks support it.
 
 ## Quality checks and skill selection
 

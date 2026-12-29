@@ -21,6 +21,7 @@ from observations import check, normalize
 from registry import registry, resolve
 
 LOCAL = Path('evals/local')
+SUPPORT = Path('evals/support')
 ARMS = ('without', 'with')
 NAME = r'[a-z0-9][a-z0-9-]*'
 SKILL_ROOTS = ('.agents', '.claude')
@@ -74,6 +75,8 @@ def read_experiment(path: Path) -> dict[str, Any]:
     for key in ('timeout_seconds', 'limit_usd', 'reserve_usd'):
         require(type(c[key]) in (int, float) and math.isfinite(c[key]) and c[key] > 0, f'{key} must be above zero')
     require(c['skill'] in registry(), f'Unknown skill: {c["skill"]}')
+    for name in c['command']:
+        require(not name.startswith('{root}/') or Path(name.removeprefix('{root}/')).is_file(), f'Script not found: {name}')
     require(shutil.which(c['command'][0]), f'Command not found: {c["command"][0]}')
     # Without credentials a fixture cannot spend money, so it does not need the owner's confirmation.
     require(c['dataset'] == 'observed' or not c['pass_env'], 'Only observed runs may pass environment variables')
@@ -82,14 +85,33 @@ def read_experiment(path: Path) -> dict[str, Any]:
     return c
 
 
+def read_files(folder: Path) -> dict[str, bytes]:
+    return {p.relative_to(folder).with_suffix('').as_posix(): p.read_bytes() for p in sorted(folder.rglob('*.in'))}
+
+
+def harness_id(command: list[str]) -> str:
+    """The command and the scripts it names hold the tool permissions. Paths and the model stay out of the digest."""
+    scripts = [Path(x.removeprefix('{root}/')).read_bytes().hex() for x in command if x.startswith('{root}/')]
+    return digest(json.dumps([command, *scripts] if scripts else command).encode())[:12]
+
+
+def expand(c: dict[str, Any]) -> list[str]:
+    return [x.replace('{root}', str(Path.cwd())).replace('{model}', c['model']) for x in c['command']]
+
+
 def read_case(task: str, skill: str) -> dict[str, Any]:
     require(re.fullmatch(NAME, task), f'Invalid task: {task}')
     folder = Path('evals/cases', task)
     grader = Path('evals/graders', task + '.py.in').read_bytes()
     prompt = (folder / 'prompt.md').read_bytes()
-    files = {p.relative_to(folder / 'start').with_suffix('').as_posix(): p.read_bytes()
-             for p in sorted((folder / 'start').rglob('*.in'))}
+    files = read_files(folder / 'start')
     require(files, f'No starting files for {task}')
+    # Skills refer to the spec, the profile and engine.py. Both arms start with the same small versions of them.
+    extra = {**read_files(SUPPORT), 'specs/001/spec.md': prompt,
+             'specs/001/files.txt': '\n'.join([*files, f'checks/test_{task.replace("-", "_")}.py', '']).encode(),
+             'project.json': (json.dumps(dict(name=task, kind='cli', stack='python', architecture='simple')) + '\n').encode()}
+    require(not set(files) & set(extra), f'{task} redefines {sorted(set(files) & set(extra))}')
+    files.update(extra)
     require(not any(f'/skills/{skill}/' in name for name in files), f'{task} already contains the skill')
     return dict(task=task, prompt=prompt, files=files, grader=grader)
 
@@ -170,11 +192,12 @@ def attempt(c: dict[str, Any], case: dict[str, Any], identity: dict[str, Any], o
         revision = create(case, repo)
         install(repo, c['skill'], identity['arm'])
         env = environment(base, TRIAL_USAGE=str(usage), **{name: os.environ[name] for name in c['pass_env']})
-        record = dict(schema=1, dataset=c['dataset'], run_id=run_id, revision=revision, model=c['model'],
+        record = dict(schema=2, dataset=c['dataset'], run_id=run_id, revision=revision, model=c['model'],
                       harness=c['harness'], skill=c['skill'], seconds=1, outcome='error', evidence=run_id,
+                      interventions=0,  # nobody can answer the harness during an attempt
                       **identity, **NO_USAGE)
         check(record)  # before spending anything
-        outcome, seconds = execute(c['command'], repo, env, case['prompt'], logs / 'output.txt', c['timeout_seconds'])
+        outcome, seconds = execute(expand(c), repo, env, case['prompt'], logs / 'output.txt', c['timeout_seconds'])
         record['seconds'] = seconds
         try:
             reported = {**record, **read_usage(usage)}
@@ -217,7 +240,7 @@ def changes(case: dict[str, Any], repo: Path, fresh: Path) -> bytes:
 def confirm(c: dict[str, Any]) -> None:
     require(sys.stdin.isatty(), 'A human must start observed runs from an interactive terminal')
     most = len(c['tasks']) * c['trials'] * c['attempts'] * len(ARMS)
-    print(f'Command: {c["command"]}\nModel: {c["model"]}\nVariables passed: {c["pass_env"]}\n'
+    print(f'Command: {expand(c)}\nModel: {c["model"]}\nVariables passed: {c["pass_env"]}\n'
           f'At most {most} paid attempts, {c["reserve_usd"]} USD reserved for each. Limit: {c["limit_usd"]} USD.',
           file=sys.stderr)
     print('Type the limit in USD to start: ', end='', file=sys.stderr, flush=True)
@@ -237,8 +260,7 @@ def run(c: dict[str, Any], out: Path) -> tuple[list[dict[str, Any]], int, str]:
     if c['dataset'] == 'observed':
         confirm(c)
     out.mkdir(parents=True)
-    # The command holds the tool permissions, so its digest belongs to the harness identity.
-    c = {**c, 'harness': f'{c["harness"]} command:{digest(json.dumps(c["command"]).encode())[:12]}'}
+    c = {**c, 'harness': f'{c["harness"]} command:{harness_id(c["command"])}'}
     budget = f'timeout={c["timeout_seconds"]}s attempts={c["attempts"]}'
     matched: list[dict[str, Any]] = []
     charged = 0.0
