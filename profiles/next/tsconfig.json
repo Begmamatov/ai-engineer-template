@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "esnext", "moduleResolution": "bundler", "jsx": "react-jsx",
+    "strict": true, "noEmit": true, "skipLibCheck": true, "allowJs": false, "incremental": false,
+    "noUnusedLocals": true, "noUnusedParameters": true,
+    "esModuleInterop": true, "resolveJsonModule": true, "isolatedModules": true,
+    "plugins": [{ "name": "next" }]
+  },
+  "include": ["next-env.d.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", "src", "checks", "playwright.config.ts"],
+  "exclude": ["node_modules"]
+}

@@ -1,0 +1,26 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "lint": "eslint src checks --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "next": "^16.5.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "eslint": "^9.39.0",
+    "eslint-config-next": "^16.5.0",
+    "typescript": "~5.9.3"
+  }
+}

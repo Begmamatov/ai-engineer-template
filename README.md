@@ -33,7 +33,7 @@ Ikkala sessiyada bir xil spec va hududni tanlang. Standart limit 12 000 UTF-8 ba
 
 Loyihani yaratgach `python3 tools/engine.py skills plan` buyrug‘ini bajaring. Monorepo frontend qismida xatoni tuzatish uchun `python3 tools/engine.py skills bug --area frontend` ishlating. [Skill qo‘llanmasi](SKILLS.md) da to‘rtta vazifa turi, versiyalar va bog‘liqliklar ko‘rsatilgan. Natijadagi fayllarni tartib bilan o‘qing.
 
-Spring va fullstack profillari Java qatlamlarini bir xil tekshiradi. React va fullstack uchun ESLint, Hooks va TypeScript strict ishlaydi. Fullstack profilida tiplar yaratilishidan oldin OpenAPI tekshiriladi. Python CI tekshiruvlari uchun virtual muhitda `python3 -m pip install -r tools/quality.txt` va `python3 tools/python_quality.py` buyruqlarini bajaring. Python loyihasida requirements.txt bo‘lsa, pip-audit ham ishlaydi. Har bir tekshiruv yaxshi loyihada o‘tib, xato loyihada to‘xtashini ko‘rish uchun gitleaks o‘rnating va shu muhitda `python3 -m unittest discover -s tests -p smoke_python.py` buyrug‘ini bajaring.
+Spring va fullstack profillari Java qatlamlarini bir xil tekshiradi. React, Next.js va fullstack uchun ESLint, Hooks va TypeScript strict ishlaydi. Fullstack profilida tiplar yaratilishidan oldin OpenAPI tekshiriladi. Python CI tekshiruvlari uchun virtual muhitda `python3 -m pip install -r tools/quality.txt` va `python3 tools/python_quality.py` buyruqlarini bajaring. Python loyihasida requirements.txt bo‘lsa, pip-audit ham ishlaydi. Har bir tekshiruv yaxshi loyihada o‘tib, xato loyihada to‘xtashini ko‘rish uchun gitleaks o‘rnating va shu muhitda `python3 -m unittest discover -s tests -p smoke_python.py` buyrug‘ini bajaring.
 
 Mavjud loyihani qayta boshlamang. Avval alohida nusxada yangi konfiguratsiya va skill fayllarini solishtiring. Lockfile ni yangilang va tasdiqlarni yangilashdan oldin o‘zgarishlarni tekshiring.
 
@@ -80,6 +80,7 @@ Template nusxasida ishlang. Python 3.13, JavaScript uchun Node 24 kerak. Templat
 |---|---|---|---|
 | api | [spring] | [modular] | Java 21, Spring Boot 4, JUnit, Maven clean verify |
 | web | [react] | [simple] | Strict TypeScript, Vitest, Vite build |
+| web | [next] | [simple] | ESLint, strict TypeScript, Next.js build, Chrome’da Playwright |
 | api | [python] yoki [javascript] | [modular] | Qatlam importlari, sintaksis, test |
 | cli | [python] yoki [javascript] | [simple] | Sintaksis va test |
 | web | [javascript] | [simple] | ESM sintaksisi va Node testi |
@@ -113,7 +114,7 @@ Ikkala sessiyada bir xil spec va hududni tanlang. Standart limit 12 000 UTF-8 ba
 
 Loyihani yaratgach `python3 tools/engine.py skills plan` buyrug‘ini bajaring. Monorepo frontend qismida xatoni tuzatish uchun `python3 tools/engine.py skills bug --area frontend` ishlating. [Skill qo‘llanmasi](SKILLS.md) da to‘rtta vazifa turi, versiyalar va bog‘liqliklar ko‘rsatilgan. Natijadagi fayllarni tartib bilan o‘qing.
 
-Spring va fullstack profillari Java qatlamlarini bir xil tekshiradi. React va fullstack uchun ESLint, Hooks va TypeScript strict ishlaydi. Fullstack profilida tiplar yaratilishidan oldin OpenAPI tekshiriladi. Python CI tekshiruvlari uchun virtual muhitda `python3 -m pip install -r tools/quality.txt` va `python3 tools/python_quality.py` buyruqlarini bajaring. Python loyihasida requirements.txt bo‘lsa, pip-audit ham ishlaydi. Har bir tekshiruv yaxshi loyihada o‘tib, xato loyihada to‘xtashini ko‘rish uchun gitleaks o‘rnating va shu muhitda `python3 -m unittest discover -s tests -p smoke_python.py` buyrug‘ini bajaring.
+Spring va fullstack profillari Java qatlamlarini bir xil tekshiradi. React, Next.js va fullstack uchun ESLint, Hooks va TypeScript strict ishlaydi. Fullstack profilida tiplar yaratilishidan oldin OpenAPI tekshiriladi. Python CI tekshiruvlari uchun virtual muhitda `python3 -m pip install -r tools/quality.txt` va `python3 tools/python_quality.py` buyruqlarini bajaring. Python loyihasida requirements.txt bo‘lsa, pip-audit ham ishlaydi. Har bir tekshiruv yaxshi loyihada o‘tib, xato loyihada to‘xtashini ko‘rish uchun gitleaks o‘rnating va shu muhitda `python3 -m unittest discover -s tests -p smoke_python.py` buyrug‘ini bajaring.
 
 Mavjud loyihani qayta boshlamang. Avval alohida nusxada yangi konfiguratsiya va skill fayllarini solishtiring. Lockfile ni yangilang va tasdiqlarni yangilashdan oldin o‘zgarishlarni tekshiring.
 
@@ -123,8 +124,11 @@ Har bir ilova uchun alohida template nusxasini yarating. Bitta nusxada faqat bit
 
 - Spring Boot API uchun `python3 tools/engine.py init MyApi api spring`. files.txt ichiga `src/main/java/example/App.java` va `src/test/java/example/AppTest.java` yozing. domain, application va adapters paketlarini ilova paketi ichiga joylang. Importlarni alohida satrda yozing. Maven JUnit testlarini bajaradi va target/ ichida JAR yaratadi.
 - React web uchun `python3 tools/engine.py init MyWeb web react`. `npm install` ni bajaring va package-lock.json ni commitga qo‘shing. files.txt ichiga `src/main.tsx`, `src/components/App.tsx` va `checks/App.test.tsx` yozing. Ilovani #root ga ulang. Lokal ishga tushirish uchun `npm run dev` ishlating.
+- Next.js web uchun `python3 tools/engine.py init MySite web next`. `npm install` ni bajaring va package-lock.json ni commitga qo‘shing. files.txt ichiga `src/app/layout.tsx`, `src/app/page.tsx` va kamida bitta brauzer testini, masalan `checks/home.spec.ts` ni yozing. `src/app/orders/[id]/page.tsx` kabi yo‘llarni o‘z holicha yozing. `verify` ilovani build qiladi va o‘sha buildni kompyuteringizdagi Chrome’da 3100-portda tekshiradi. Boshqa port uchun PORT ni belgilang. NEXT_TELEMETRY_DISABLED=1 bo‘lmasa, Next.js anonim foydalanish ma’lumotini yuboradi.
 
-init konfiguratsiya va bo‘sh papkalar yaratadi. Keyin 4–8-qadamlarni bajaring. [Ishlaydigan misollar](tests/smoke_stacks.py) uchun `python3 -m unittest discover -s tests -p smoke_stacks.py` buyrug‘ini ishlating. React testi brauzersiz HTML tekshiradi. Java import tekshiruvi barcha bog‘liqliklarni qamramaydi.
+Statik fayl sifatida tarqatiladigan, faqat brauzerda ishlaydigan ilova uchun [react] ni tanlang. Server rendering yoki server route kerak bo‘lsa va productionda Node ishlata olsangiz, [next] ni tanlang.
+
+init konfiguratsiya va bo‘sh papkalar yaratadi. Keyin 4–8-qadamlarni bajaring. [Ishlaydigan misollar](tests/smoke_stacks.py) uchun `python3 -m unittest discover -s tests -p smoke_stacks.py` buyrug‘ini ishlating. Next.js testi uchun Chrome kerak. Vite React testi brauzersiz HTML tekshiradi. Java import tekshiruvi barcha bog‘liqliklarni qamramaydi.
 
 Python API tanlansa quyidagi buyruqni ishlating.
 
@@ -175,7 +179,7 @@ SCOPE-01 tasdiqlangan ro‘yxatlarga kirmagan yangi fayllarni bloklaydi. Umumiy 
 
 ## Chegaralar
 
-Tasdiq xeshi o‘zgarishni aniqlaydi. U imzo emas. Fayl yozishni to‘sish, shaxsni tekshirish va merge himoyasi uchun hostingda alohida review va required checks kerak. Validator matn mazmunini baholamaydi. Python AST va JS import andozasi oddiy bog‘liqliklarni tekshiradi. Dinamik importlar va barcha aliaslar qamralmaydi. Web profilida brauzer testi yo‘q.
+Tasdiq xeshi o‘zgarishni aniqlaydi. U imzo emas. Fayl yozishni to‘sish, shaxsni tekshirish va merge himoyasi uchun hostingda alohida review va required checks kerak. Validator matn mazmunini baholamaydi. Python AST va JS import andozasi oddiy bog‘liqliklarni tekshiradi. Dinamik importlar va barcha aliaslar qamralmaydi. [react] va [javascript] web profillarida brauzer testi yo‘q.
 
 ## Standartni rivojlantirish
 

@@ -20,7 +20,7 @@ FORBIDDEN = {'domain': {'application', 'adapters'}, 'application': {'adapters'},
 ENTRYPOINTS = ['__init__.py', 'main.py', 'main.mjs']
 CODE_EXT = {'.java', '.py', '.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.mts', '.cts'}
 CODE_DIRS = {'src', 'checks', 'tools', 'tests', '.claude'}
-SKIP_DIRS = {'target', '.git', 'node_modules', '.venv', 'venv', 'dist', 'build', '__pycache__'}
+SKIP_DIRS = {'target', '.next', '.git', 'node_modules', '.venv', 'venv', 'dist', 'build', '__pycache__'}
 DECISIONS = {'stack': '001-stack', 'architecture': '002-architecture'}
 
 
@@ -91,7 +91,7 @@ def init(a):
                for s in skills(profile, a.kind) for root in ['.agents/skills', '.claude/skills']}
     targets.update(profile['config'])
     for path in profile.get('files', []):
-        targets[path] = text(P('profiles', a.stack, path + ('.in' if path.endswith('eslint.config.mjs') else '')))
+        targets[path] = text(P('profiles', a.stack, path + ('.in' if P(path).suffix in CODE_EXT else '')))
     targets['specs/001/spec.md'] = text('templates/spec.md')
     targets['specs/001/files.txt'] = '# List exact src/ and checks/ paths, one per line.\n'
     if a.stack == 'fullstack':
@@ -119,6 +119,10 @@ def spec_ids():
     return ids
 
 
+# Next.js route folders such as [id], [...path] and [[...path]] are literal names, not patterns.
+ROUTE_FOLDER = re.compile(r'(?<=/)(?:\[[\w-]+\]|\[\.\.\.[\w-]+\]|\[\[\.\.\.[\w-]+\]\])(?=/)')
+
+
 def paths_for(scope):
     path = P('specs', scope, 'files.txt')
     names = [line.strip() for line in text(path).splitlines()
@@ -126,8 +130,9 @@ def paths_for(scope):
     require(names, f'List source and test paths in {path}')
     for name in names:
         target = P(name)
+        literal = ROUTE_FOLDER.sub('', name) if name.startswith('src/app/') else name
         require(name.startswith(('src/', 'checks/', 'backend/src/', 'frontend/src/', 'frontend/checks/')) and name == target.as_posix()
-                and '..' not in target.parts and not re.search(r'[?*\[\]\\]', name)
+                and '..' not in target.parts and not re.search(r'[?*\[\]\\]', literal)
                 and target.resolve() == P.cwd() / target, f'Invalid scope path: {name}')
     return set(names)
 
@@ -212,7 +217,7 @@ def validate(specs):
     for path, data in p['config'].items():
         require(all(read(path).get(k) == v for k, v in json.loads(data).items()),
                 f'Profile configuration changed: {path}')
-    if c['stack'] in ('fullstack', 'react'):
+    if c['stack'] in ('fullstack', 'react', 'next'):
         root = P('frontend' if c['stack'] == 'fullstack' else '.')
         baseline = P('profiles', c['stack']) / root
         require(text(root/'eslint.config.mjs') == text(baseline/'eslint.config.mjs.in'), 'Lint configuration changed')
@@ -229,6 +234,9 @@ def validate(specs):
         require(package['scripts'].items() >= expected['scripts'].items(), 'Missing React scripts')
         require(read('tsconfig.json')['compilerOptions'].get('strict') is True, 'Strict TypeScript required')
         require('/src/main.tsx' in text('index.html'), 'Missing React entry point')
+    if c['stack'] == 'next':
+        require(read('tsconfig.json')['compilerOptions'].get('strict') is True, 'Strict TypeScript required')
+        require('ignoreBuildErrors' not in text('next.config.mjs'), 'Next.js configuration must not ignore type errors')
     if c['stack'] == 'spring':
         require('spring-boot-starter-webmvc' in text('pom.xml'), 'Missing Spring MVC')
     return c, p
@@ -287,10 +295,15 @@ def code_files():
                 yield path
 
 
+def tool_files(profile):
+    """Configuration covered by the base approval, and files that a framework writes itself."""
+    return profile.get('files', []) + profile.get('generated', [])
+
+
 def check_places(profile):
     """No code may sit outside the checks."""
     for path in code_files():
-        if path.as_posix() in profile.get('files', []) and path.name == 'eslint.config.mjs':
+        if path.as_posix() in tool_files(profile):
             continue
         if profile['kinds'] == ['fullstack'] and path.parts[0] in ('backend', 'frontend'):
             java = path.parts[:4] in [('backend','src','main','java'), ('backend','src','test','java')]
@@ -386,6 +399,14 @@ def verify(c, p):
         for script in ('lint', 'typecheck', 'test', 'build'):
             run('npm', 'run', script)
         return
+    if c['stack'] == 'next':
+        check_scope(c)
+        require(P('package-lock.json').is_file(), 'Run npm install and commit package-lock.json')
+        require(P('src/app/layout.tsx').is_file() and P('src/app/page.tsx').is_file(), 'Missing src/app/layout.tsx or page.tsx')
+        require(any(P('checks').rglob('*.spec.ts')), 'No browser tests')
+        for script in ('lint', 'typecheck', 'build', 'test'):
+            run('npm', 'run', script)
+        return
     python = p['ext'] == 'py'
     sources = sorted(P('src').rglob('*.' + p['ext']))
     require(sources, 'No source files in src')
@@ -428,7 +449,7 @@ def ci():
         for path in code_files():
             require(path.parts[0] in CODE_DIRS, f'CODE-01 project not initialized: {path}')
         return 'template'
-    config_files = profiles()[read('project.json')['stack']].get('files', [])
+    config_files = tool_files(profiles()[read('project.json')['stack']])
     has_code = any(x.parts[0] in ('src', 'checks') or x.parts[0] not in CODE_DIRS
                    for x in code_files() if x.as_posix() not in config_files) or any(
         f.is_file() and f.name != '.gitkeep' and '__pycache__' not in f.parts

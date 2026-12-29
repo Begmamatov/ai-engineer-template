@@ -270,6 +270,35 @@ class TestFrameworks(Base):
         self.put('tsconfig.json', '{"compilerOptions":{"strict":false}}')
         self.stop('Strict TypeScript', 'plan')
 
+    def test_next(self):
+        self.project('web', 'next', approved=False)
+        self.assertIn('ci plan', self.call('ci'))
+        page, test = 'src/app/orders/[id]/page.tsx', 'checks/home.spec.ts'
+        for name in (page, 'src/app/[...path]/page.tsx', 'src/app/[[...path]]/page.tsx', 'src/app/(shop)/page.tsx'):
+            self.put('specs/001/files.txt', name + '\n' + test)
+            self.call('plan')
+        for name in ('src/app/*/page.tsx', 'src/app/[a-z]*/page.tsx', 'src/[id]/page.tsx', 'src/app/[id/page.tsx'):
+            self.put('specs/001/files.txt', name + '\n' + test)
+            self.stop('Invalid scope path', 'plan')
+        self.put('specs/001/files.txt', page + '\n' + test)
+        self.approve('base')
+        self.approve('001')
+        self.call('ready', '--path', page)
+        self.put('next-env.d.ts', '// written by next build')
+        self.put(page, 'export default function Page() { return null }')
+        self.stop('npm install')
+        self.put('middleware.ts', 'export {}')
+        self.stop('CODE-01', 'ci')
+        (self.root / 'middleware.ts').unlink()
+        self.put('next.config.mjs', 'export default {typescript: {ignoreBuildErrors: true}}')
+        self.stop('stale: base', 'ready')
+        self.stop('Next.js configuration', 'plan')
+
+    def test_vite_profile_rejects_next_files(self):
+        self.project('web', 'react', approved=False)
+        self.put('next-env.d.ts', '')
+        self.stop('CODE-01', 'ci')
+
     def test_spring_domain(self):
         self.project('api', 'spring', approved=False)
         java = 'src/main/java/example/domain/Entity.java'
@@ -320,6 +349,11 @@ class Routing(Base):
         self.assertEqual(names('bug','--area','frontend'), ['debug-regression','web-design','react-check'])
         self.assertEqual(names('review','--area','backend'), ['code-review','api-design','spring-check'])
         self.assertEqual(names('feature')[-5:], ['api-design','spring-check','web-design','react-check','fullstack-check'])
+
+    def test_next(self):
+        self.call('init','App','web','next')
+        self.assertEqual([x['skill'] for x in json.loads(self.call('skills','bug'))],
+                         ['debug-regression','web-design','next-check'])
 
     def test_cycle(self):
         self.call('init','App','web','react')

@@ -1,0 +1,10 @@
+{
+  "kinds": ["web"],
+  "skill": "next-check",
+  "commands": ["node", "npm"],
+  "ext": "tsx",
+  "folders": ["src", "src/app", "src/components", "checks"],
+  "files": ["package.json", "tsconfig.json", "next.config.mjs", "eslint.config.mjs", "playwright.config.ts"],
+  "generated": ["next-env.d.ts"],
+  "config": {}
+}
