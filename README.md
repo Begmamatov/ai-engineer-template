@@ -26,6 +26,7 @@ Use the same spec and area in both sessions. The default budget is 12,000 UTF-8 
 - Run `python3 tools/compat.py origin/main` against a fetched baseline before merging. CI compares the PR base or preceding push. The check flags removed routes, selected parameter and schema changes, and edits to existing SQL migrations. Shared schema changes require review even when additive. This is a conservative subset of OpenAPI compatibility.
 - The scan job runs three local Semgrep rules and Trivy secret and configuration scans. Review the rules before extending the scope. Require scan and verify in repository settings to enforce merge checks.
 - Run `python3 tools/evaluate.py evals/example.jsonl` for a **synthetic** paired report. See the [experiment protocol](evals/README.md) for recording real measurements. No paid calls are made.
+- Run `python3 tools/observations.py FILE` to check recorded runs before reporting them. The [versioned format](evals/README.md#observation-format) keeps failures, retries and timeouts. Usage that was not recorded is null in the record and in the report, never zero.
 
 ## Quality checks and skill selection
 

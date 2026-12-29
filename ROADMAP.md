@@ -29,6 +29,7 @@
 | T25 | Done | T24 | Document release plans through v1.2 and link both guides |
 
 ## Work log
+Claude • T26 • tools/observations.py, tools/evaluate.py, tools/python_quality.py, tests/test_observations.py, evals/README.md, README.md, ROADMAP.md • The timeout test failed first (evaluator: Invalid cost_usd), then passed. All 50 unit tests, Ruff, mypy and template CI passed locally. The report for evals/example.jsonl kept every earlier value. No observed runs yet.
 Codex • T25 • ROADMAP.md and both README variants • 39 unique IDs, acyclic dependencies and valid local links. All 42 unit tests passed. Template CI and the synthetic evaluator example passed.
 Codex • T23–T24 • tools, tests, agent instructions, knowledge and guides • 42 local tests passed, including 9 session, isolation and freshness checks
 Codex • T20–T22 • 33 local tests passed. Java, Flyway, Chrome and repository scans passed in [CI](https://github.com/Begmamatov/ai-engineer-template/actions/runs/52454722260). T08 still requires measured runs.
@@ -60,7 +61,7 @@ T10 • Codex • Translate root documents, templates, skills, validators and te
 
 ### Start here
 
-**First implementation task: T26.** Read [the experiment protocol](evals/README.md), [the evaluator](tools/evaluate.py) and [its tests](tests/test_evaluate.py). Write a failing test for an observed timeout with missing cost. Preserve the failed trial and mark cost unavailable. Never substitute zero. Start offline. Real runs require an agreed provider, budget and permission.
+**Next implementation task: T27.** Read [the experiment protocol](evals/README.md), [the observation format](tools/observations.py) and [its tests](tests/test_observations.py). Write a failing test with a scripted agent in a temporary Git repository. Start offline. Real runs require an agreed provider, budget and permission.
 
 Use T IDs for template work and P IDs for application work. Keep status and ownership in this file. Choose a Planned task whose dependencies are Done. Prefer P0 (release blocker) over P1 (follow-up). Record the owner, touched paths and verification in the work log before editing. Mark a task Done only with evidence. For a blocked task, record the missing condition and the last verified result. Proposed tasks require an explicit decision to schedule them.
 
@@ -79,11 +80,11 @@ Use T IDs for template work and P IDs for application work. Keep status and owne
 
 **Goal.** Determine whether a particular skill improves a defined task family. Compare models in separate experiments. Do not claim a general winner from a single pair.
 
-**Design.** A provider adapter imports redacted run records. A normalizer checks identity and accounting units. An independent grader supplies pass or fail. The existing evaluator pairs observations and produces a report. Keep raw records in ignored `evals/local/`. Publish only reviewed aggregates. **New** `evals/cases/`, `evals/graders/`, `tools/observations.py`, `tests/test_observations.py`. Use Python, JSONL and Git worktrees.
+**Design.** A provider adapter imports redacted run records. A normalizer checks identity and accounting units. An independent grader supplies pass or fail. The existing evaluator pairs observations and produces a report. Keep raw records in ignored `evals/local/`. Publish only reviewed aggregates. Records follow [the observation format](evals/README.md#observation-format). **New** `evals/cases/`, `evals/graders/`. Use Python, JSONL and Git worktrees.
 
 | ID | Status | Priority | Depends on | Acceptance criterion |
 |---|---|---|---|---|
-| T26 | Planned | P0 | T22, T24 | Define a versioned observation format. Preserve run ID, task, revision, prompt ID, model, harness, skill version, trial, budget, grader, outcome, latency, token units, USD source and evidence. Reject duplicates, mixed fixtures and invalid units. |
+| T26 | Done | P0 | T22, T24 | Define a versioned observation format. Preserve run ID, task, revision, prompt ID, model, harness, skill version, trial, budget, grader, outcome, latency, token units, USD source and evidence. Reject duplicates, mixed fixtures and invalid units. |
 | T27 | Planned | P0 | T26 | Run paired trials in clean worktrees with identical inputs and tool permissions. Alternate order. Use external graders. Keep failed attempts, retries and timeouts. Reject unmatched pairs. Stop at the agreed spending limit. |
 | T28 | Planned | P0 | T08 | Report sample size, pass rate, first-pass rate, regressions, lift in percentage points, median duration, token use, cost per success and human interventions. Expose missing data and uncertainty. Suppress unsupported rankings. |
 

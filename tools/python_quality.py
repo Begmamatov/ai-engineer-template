@@ -11,7 +11,7 @@ def run(module: str, *args: str) -> None:
 
 config = Path('project.json')
 project = config.exists() and json.loads(config.read_text())['stack'] == 'python'
-targets = ['tools/registry.py', 'tools/python_quality.py']
+targets = ['tools/registry.py', 'tools/python_quality.py', 'tools/observations.py']
 if project:
     targets += ['src', 'checks']
 run('ruff', 'check', '--select', 'E9,F,B', *targets)
