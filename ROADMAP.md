@@ -16,8 +16,12 @@
 | T17 | Done | T16 | Fullstack profile, generated client and PostgreSQL integration smoke test |
 | T18 | Done | T17 | Apply Java boundaries to both stacks, lint React, check Python and contracts |
 | T19 | Done | T18 | Validate versioned skills, resolve dependencies and route by task |
+| T20 | In progress | T18 | Java bytecode, style, bug and migration checks |
+| T21 | In progress | T18 | Baseline contract regression and security scans |
+| T22 | In progress | T19 | Offline paired evaluator with independent fixtures |
 
 ## Work log
+Codex • T20–T22 • profiles, tools, tests, CI, guides • regression suite, clean builds and paired fixtures
 Codex • T18–T19 • engine, profiles, skills, tests, CI, guides • regression tests and live framework builds
 Codex • T17 • profiles, engine, guard, skills, tests, workflow and guides • template suite and Docker smoke.
 Codex • T16 • profiles, catalog, engine, tests, CI and guides • run template and stack tests.

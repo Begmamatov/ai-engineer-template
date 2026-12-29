@@ -1,0 +1,5 @@
+CREATE TABLE service_metadata (
+    id integer PRIMARY KEY,
+    service_name varchar(100) NOT NULL
+);
+INSERT INTO service_metadata (id, service_name) VALUES (1, 'starter');
