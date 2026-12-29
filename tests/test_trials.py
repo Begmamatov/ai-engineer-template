@@ -235,6 +235,36 @@ class Trials(unittest.TestCase):
         self.put('evals/cases/one/start/.claude/skills/debug-regression/SKILL.md.in', 'x')
         self.assertIn('already contains', self.run_trials('fix()', ok=False).stderr)
 
+    def test_skill_commands_work_in_a_case(self):
+        self.run_trials('''
+            import subprocess
+            def engine(*a): return subprocess.run([sys.executable, 'tools/engine.py', *a], capture_output=True, text=True)
+            pathlib.Path('checks').mkdir()
+            test = pathlib.Path('checks/test_split.py')
+            seen = [engine('ready').returncode, engine('verify').returncode, engine('approve', 'base', 'Me').returncode]
+            body = 'import unittest\\nfrom src.installments import split\\nclass T(unittest.TestCase):\\n def test_a(self): self.assertEqual(sum(split(100, {})), 100)'
+            test.write_text(body.format(3)); seen.append(engine('verify').returncode)
+            test.write_text(body.format(4)); seen.append(engine('verify').returncode)
+            spec = pathlib.Path('specs/001/spec.md').read_text() == sys.stdin.read()
+            print(json.dumps([seen, spec, pathlib.Path('specs/001/files.txt').read_text().split()]))
+            ''', tasks=['installments-bug'])
+        for row in self.rows():
+            seen = json.loads((self.root / 'evals/local/demo' / row['run_id'] / 'output.txt').read_text())
+            self.assertEqual(seen, [[0, 1, 1, 1, 0], True, ['src/installments.py', 'checks/test_installments_bug.py']])
+
+    def test_harness_identity(self):
+        def label(**changes):
+            self.run_trials('fix()', **changes)
+            return self.rows()[0]['harness']
+        self.put('wrapper.py', 'pass')
+        command = [sys.executable, '{root}/wrapper.py', '{model}']
+        first = label(command=command)
+        self.assertEqual(first, label(command=command, model='other'))
+        self.put('wrapper.py', 'pass  # other permissions')
+        self.assertNotEqual(first, label(command=command))
+        r = self.run_trials('fix()', ok=False, command=[sys.executable, '{root}/missing.py'])
+        self.assertIn('Script not found', r.stderr)
+
     def test_results_are_never_overwritten(self):
         self.run_trials('fix()')
         before = self.rows()

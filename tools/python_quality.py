@@ -11,7 +11,7 @@ def run(module: str, *args: str) -> None:
 
 config = Path('project.json')
 project = config.exists() and json.loads(config.read_text())['stack'] == 'python'
-targets = ['tools/registry.py', 'tools/python_quality.py', 'tools/observations.py']
+targets = ['tools/registry.py', 'tools/python_quality.py', 'tools/observations.py', 'tools/harness_claude.py']
 if project:
     # mypy fails on a folder without Python files, which is normal before the plan is approved.
     targets += [folder for folder in ('src', 'checks') if any(Path(folder).rglob('*.py'))]

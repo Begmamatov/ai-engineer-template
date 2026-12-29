@@ -29,6 +29,8 @@
 | T25 | Done | T24 | Document release plans through v1.2 and link both guides |
 
 ## Work log
+Claude • T28 • tools/evaluate.py, tools/observations.py, tools/trials.py, tests, evals/README.md • First-pass rate, median duration, interventions, 95% intervals, results per task and an exact sign test. The conclusion stays insufficient below six tasks. Schema 2 adds interventions, schema 1 still works. Verified with synthetic records only. Missing for Done: T08 and an observed report.
+Claude • T27, T08 preparation • tools/harness_claude.py, evals/experiment.claude.json, evals/support, tools/trials.py, tests/test_harness_claude.py, tests/test_trials.py • Claude Code connected to the paired runner and tested with a stand-in CLI. Claude Code 2.1.358 without credentials was recorded as an error with unavailable usage. Cases now contain the spec and commands that skills refer to. No model was called.
 Claude • T06 • profiles/next.json, profiles/next, catalog/next-check, catalog/registry.json, tools/engine.py, tests/smoke_stacks.py, tests/test_engine.py, .gitignore, README.md, ROADMAP.md • A generated app passed lint, strict types, build and a Playwright test in Chrome. Bad lint, types, imports and UI behavior each stopped at the right step. The build leaves approved files unchanged. Vite, Spring and fullstack smoke tests, 66 unit tests, Semgrep, Trivy and the compatibility check passed locally. Passed in [CI](https://github.com/Begmamatov/ai-engineer-template/actions/runs/52476239640). npm reports that ESLint 9 is no longer supported. The React profiles use it too.
 Claude • T27 • tools/trials.py, tests/test_trials.py, evals/cases, evals/graders, evals/experiment.example.json, evals/README.md, tools/python_quality.py, README.md, ROADMAP.md • Pairs, alternating order, isolation, external graders, timeouts, retries, unmatched pairs and the spending limit are covered by 13 tests with scripted agents. Nine deliberate defects in the runner were all caught. No model was called. Missing for Done: one observed pair with the owner's harness, provider and budget.
 Claude • T07 • tests/smoke_python.py, tools/python_quality.py, .github/workflows/ci.yml, README.md, ROADMAP.md • Ruff, mypy, pip-audit and gitleaks each passed on a clean generated project and failed on a bad one. This exposed a defect: mypy stopped a plan-only Python PR because src/ was still empty. Fixed. 3 smoke tests and 50 unit tests passed locally. Passed in [CI](https://github.com/Begmamatov/ai-engineer-template/actions/runs/52476239640).
@@ -64,7 +66,7 @@ T10 • Codex • Translate root documents, templates, skills, validators and te
 
 ### Start here
 
-**Next implementation task: close T27, then T08.** Both wait for the owner. Agree on a provider, a harness command, a budget and permission, then run one observed pair with [the paired runner](evals/README.md#run-paired-trials). Review its patch and usage before starting T08. T09 can proceed separately once the owner provides a disposable GitHub repository.
+**Next implementation task: close T27, then T08.** The code is ready and both wait for the owner. Choose a model and a limit, then run one observed pair as described in [Run Claude Code](evals/README.md#run-claude-code). Review its patches and usage before starting T08. T08 has three cases. It needs at least six before the report can support a conclusion. T09 can proceed separately once the owner provides a disposable GitHub repository.
 
 Use T IDs for template work and P IDs for application work. Keep status and ownership in this file. Choose a Planned task whose dependencies are Done. Prefer P0 (release blocker) over P1 (follow-up). Record the owner, touched paths and verification in the work log before editing. Mark a task Done only with evidence. For a blocked task, record the missing condition and the last verified result. Proposed tasks require an explicit decision to schedule them.
 
@@ -74,7 +76,7 @@ Use T IDs for template work and P IDs for application work. Keep status and owne
 |---|---|---|---|---|
 | T06 | Done | P0 | T04 | Deliver a separate Next.js profile with strict types, lint, build and browser tests. The existing Vite profile stays available. |
 | T07 | Done | P0 | T04 | Verify Ruff, mypy, dependency and secret checks on a generated Python project with both passing and failing fixtures. |
-| T08 | Planned | P0 | T06, T07, T27 | Compare quality, time, tokens and cost on identical tasks with and without skills. Retain the original stack prerequisites and report incomplete observations. First decide how cases handle the engine.py commands that catalog skills require. |
+| T08 | Planned | P0 | T06, T07, T27 | Compare quality, time, tokens and cost on identical tasks with and without skills. Retain the original stack prerequisites and report incomplete observations. Cases answer the engine.py commands with [a stand-in](evals/README.md#run-paired-trials). |
 | T09 | Planned | P0 | T05 | On a disposable repository, prove a missing review or failing required check prevents merge. Confirm a reviewed, passing change can merge. Do not change the owner's live branch rules during the drill. |
 
 ### v0.8
@@ -89,7 +91,7 @@ Use T IDs for template work and P IDs for application work. Keep status and owne
 |---|---|---|---|---|
 | T26 | Done | P0 | T22, T24 | Define a versioned observation format. Preserve run ID, task, revision, prompt ID, model, harness, skill version, trial, budget, grader, outcome, latency, token units, USD source and evidence. Reject duplicates, mixed fixtures and invalid units. |
 | T27 | In review | P0 | T26 | Run paired trials in clean worktrees with identical inputs and tool permissions. Alternate order. Use external graders. Keep failed attempts, retries and timeouts. Reject unmatched pairs. Stop at the agreed spending limit. |
-| T28 | Planned | P0 | T08 | Report sample size, pass rate, first-pass rate, regressions, lift in percentage points, median duration, token use, cost per success and human interventions. Expose missing data and uncertainty. Suppress unsupported rankings. |
+| T28 | In review | P0 | T08 | Report sample size, pass rate, first-pass rate, regressions, lift in percentage points, median duration, token use, cost per success and human interventions. Expose missing data and uncertainty. Suppress unsupported rankings. |
 
 **Tests and exit criteria.** Regression-test swapped arms, missing billing data, duplicate IDs, zero successes and a deliberately failing grader. Run the same frozen dataset twice and compare reports. Release only with a redacted observed report spanning a bug fix, a new feature and a refactor, plus reproduction instructions. Synthetic examples verify the tool only. Keep the current offline evaluator available if imports fail.
 

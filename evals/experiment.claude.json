@@ -1,0 +1,14 @@
+{
+  "dataset": "observed",
+  "model": "claude-sonnet-5-6",
+  "harness": "claude-code",
+  "skill": "debug-regression",
+  "command": ["python3", "{root}/tools/harness_claude.py", "--model", "{model}", "--max-budget-usd", "0.50"],
+  "tasks": ["installments-bug"],
+  "trials": 1,
+  "attempts": 1,
+  "timeout_seconds": 600,
+  "limit_usd": 2,
+  "reserve_usd": 0.75,
+  "pass_env": ["ANTHROPIC_API_KEY"]
+}
