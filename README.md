@@ -1,8 +1,16 @@
-# AI Engineer Template · 0.6.0
+# AI Engineer Template · 0.6.1
 
 [O‘zbekcha README](https://github.com/Begmamatov/ai-engineer-template/blob/uz/README.md)
 
 Start each project with a decision record, a testable specification and a human review. The template selects skills and checks for your project type and language.
+
+## Engineering checks and skill experiments
+
+- Maven verify runs Checkstyle, ArchUnit and high-priority SpotBugs checks in Spring and fullstack projects. Keep tools/java and tools/checkstyle.xml alongside the generated project.
+- Fullstack uses Flyway. Add a new versioned SQL file under backend/src/main/resources/db/migration instead of editing a published file. The starter test checks the migration history in disposable PostgreSQL.
+- Run `python3 tools/compat.py origin/main` against a fetched baseline before merging. CI compares the PR base or preceding push. The check flags removed routes, selected parameter and schema changes, and edits to existing SQL migrations. Shared schema changes require review even when additive. This is a conservative subset of OpenAPI compatibility.
+- The scan job runs three local Semgrep rules and Trivy secret and configuration scans. Review the rules before extending the scope. Require scan and verify in repository settings to enforce merge checks.
+- Run `python3 tools/evaluate.py evals/example.jsonl` for a **synthetic** paired report. See the [experiment protocol](evals/README.md) for recording real measurements. No paid calls are made.
 
 ## Quality checks and skill selection
 

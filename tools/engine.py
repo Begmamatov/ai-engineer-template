@@ -1,4 +1,4 @@
-"""AI Engineer 0.6.0. Run from the project root."""
+"""AI Engineer 0.6.1. Run from the project root."""
 import argparse
 import ast
 import hashlib
